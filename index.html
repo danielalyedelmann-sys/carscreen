@@ -112,6 +112,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 3</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -272,13 +273,27 @@ document.getElementById("findf").addEventListener("submit", async e => {
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     if (!d.found) { m.innerHTML = 'No match for that title. <span class="chips">' + backup + "</span>"; return; }
-    const provs = Array.isArray(d.providers) ? d.providers : [];
+    const raw = Array.isArray(d.providers) ? d.providers : [];
+    const grp = [];
+    for (const p of raw) { const g = grp.find(x => x.name === p.name); if (g) { if (!g.types.includes(p.type)) g.types.push(p.type) } else grp.push({ name: p.name, logo: p.logo, types: [p.type] }) }
+    const tq = encodeURIComponent(d.title);
+    const SV = [
+      [/netflix/i, "https://www.netflix.com/search?q=" + tq],
+      [/amazon|prime video/i, "https://www.amazon.com/s?k=" + tq + "&i=instant-video"],
+      [/apple/i, "https://tv.apple.com/search?term=" + tq],
+      [/google play/i, "https://play.google.com/store/search?q=" + tq + "&c=movies"],
+      [/youtube/i, "https://www.youtube.com/results?search_query=" + tq],
+      [/hulu/i, "https://www.hulu.com/search?q=" + tq],
+      [/disney/i, "https://www.disneyplus.com/search?q=" + tq],
+      [/tubi/i, "https://tubitv.com/search/" + tq]
+    ];
+    const link = n => { const hit = SV.find(([re]) => re.test(n)); return hit ? hit[1] : "https://www.google.com/search?q=" + encodeURIComponent("watch " + d.title + " on " + n) };
     let html = "<b>" + esc(d.title) + (d.year ? " (" + esc(d.year) + ")" : "") + "</b><br>";
     if (d.poster && String(d.poster).startsWith("https://image.tmdb.org/")) html += '<img src="' + esc(d.poster) + '" alt="" style="height:120px;border-radius:8px;margin:8px 0">';
-    html += '<span class="chips">' + (provs.length ? provs.map(p =>
-      '<span class="chip" style="display:inline-flex;align-items:center;gap:6px">' +
-      (p.logo ? '<img src="https://image.tmdb.org/t/p/w45' + esc(p.logo) + '" alt="" style="height:18px">' : "") +
-      esc(p.name) + " · " + esc(p.type) + "</span>").join("") : '<span class="msg" style="margin:0;align-self:center">No streaming info found.</span>') +
+    html += '<span class="chips">' + (grp.length ? grp.map(p =>
+      '<a class="chip" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none" href="' + esc(link(p.name)) + '" target="_blank" rel="noopener">' +
+      (p.logo ? '<img src="https://image.tmdb.org/t/p/w45' + esc(p.logo) + '" alt="" style="height:18px;border-radius:4px">' : "") +
+      esc(p.name) + " · " + esc(p.types.join(", ")) + "</a>").join("") : '<span class="msg" style="margin:0;align-self:center">No streaming info found.</span>') +
       ch("https://www.youtube.com/results?search_query=" + encodeURIComponent(d.title + " official trailer"), "▶ Watch trailer") + backup + "</span>" +
       '<small style="display:block;margin-top:8px">Streaming data from JustWatch via TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</small>';
     m.innerHTML = html;
