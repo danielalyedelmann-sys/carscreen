@@ -25,10 +25,27 @@ export default async (req) => {
     status, headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" }
   });
   if (!q) return json({ found: false });
+  const sp = new URL(req.url).searchParams;
+  const type = sp.get("type"), year = (sp.get("y") || "").replace(/\D/g, "").slice(0, 4), posterOnly = sp.get("poster") === "1";
   try {
-    const s = await tmdb("/search/multi", { query: q, include_adult: "false", language: "en-US" });
-    const hit = (s.results || []).find(x => x.media_type === "movie" || x.media_type === "tv");
+    let hit = null;
+    if (type === "movie" || type === "tv") {
+      const base = { query: q, include_adult: "false", language: "en-US" };
+      if (year && type === "movie") {
+        const sy = await tmdb("/search/movie", { ...base, year });
+        hit = (sy.results || [])[0] || null;
+      }
+      if (!hit) {
+        const sn = await tmdb("/search/" + type, base);
+        hit = (sn.results || [])[0] || null;
+      }
+      if (hit) hit.media_type = type;
+    } else {
+      const s = await tmdb("/search/multi", { query: q, include_adult: "false", language: "en-US" });
+      hit = (s.results || []).find(x => x.media_type === "movie" || x.media_type === "tv") || null;
+    }
     if (!hit) return json({ found: false });
+    if (posterOnly) return json({ found: true, poster: hit.poster_path ? IMG + "w342" + hit.poster_path : "" });
     const wp = await tmdb(`/${hit.media_type}/${hit.id}/watch/providers`);
     const us = (wp.results && wp.results.US) || {};
     const seen = new Set(), providers = [];
