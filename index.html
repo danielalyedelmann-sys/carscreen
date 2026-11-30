@@ -114,7 +114,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 7</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 8</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -326,7 +326,7 @@ document.getElementById("rt").innerHTML=TV.map(card).join("");
 const one=async()=>{while(at<jobs.length){const [row,i,t,y,type]=jobs[at++];
 try{const r=await fetch("/.netlify/functions/tmdb?poster=1&type="+type+"&y="+y+"&q="+encodeURIComponent(t));if(!r.ok)continue;const d=await r.json();
 if(d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){const pp=document.getElementById(row).children[i].querySelector(".pp");
-const im=new Image();im.className="real";im.alt="";im.loading="lazy";im.onload=()=>pp.appendChild(im);im.src=d.poster}}catch(e){}}};
+const im=new Image();im.className="real";im.alt="";im.onerror=()=>im.remove();im.src=d.poster;pp.appendChild(im)}}catch(e){}}};
 for(let k=0;k<4;k++)one();}
 document.querySelectorAll(".pv").forEach(b=>b.addEventListener("click",()=>{const r=document.getElementById(b.dataset.r);r.scrollBy({left:+b.dataset.d*r.clientWidth*.85,behavior:"smooth"})}));
 document.querySelectorAll(".reel").forEach(r=>r.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();r.scrollBy({left:(e.key==="ArrowRight"?1:-1)*r.clientWidth*.85,behavior:"smooth"})}}));
