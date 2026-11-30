@@ -112,7 +112,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 3</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 4</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -283,8 +283,6 @@ document.getElementById("findf").addEventListener("submit", async e => {
       [/apple/i, "https://tv.apple.com/search?term=" + tq],
       [/google play/i, "https://play.google.com/store/search?q=" + tq + "&c=movies"],
       [/youtube/i, "https://www.youtube.com/results?search_query=" + tq],
-      [/hulu/i, "https://www.hulu.com/search?q=" + tq],
-      [/disney/i, "https://www.disneyplus.com/search?q=" + tq],
       [/tubi/i, "https://tubitv.com/search/" + tq]
     ];
     const link = n => { const hit = SV.find(([re]) => re.test(n)); return hit ? hit[1] : "https://www.google.com/search?q=" + encodeURIComponent("watch " + d.title + " on " + n) };
