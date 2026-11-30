@@ -70,6 +70,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 .pp i{position:relative;z-index:1;font:400 19px/1.1 Limelight,Georgia,serif;font-style:normal;text-wrap:balance}
 .pp em{position:relative;z-index:1;font-size:12px;font-style:normal;opacity:.85;margin-top:4px}
 .pc b{font-size:15px;line-height:1.25;text-align:center}
+.pp img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 .tvset{margin-top:40px}
 .tvcab{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:16px;background:linear-gradient(160deg,#6b3b22,#3a1d0e);border-radius:28px;padding:18px;box-shadow:0 10px 24px rgb(0 0 0/.35),inset 0 2px 0 rgb(255 255 255/.15)}
 .tvscr{background:radial-gradient(ellipse at 40% 30%,#1e3a3a,#071414 75%);border-radius:22px/30px;padding:16px 18px;color:#d9fff2;box-shadow:inset 0 0 30px rgb(0 0 0/.8);min-height:360px}
@@ -78,14 +79,15 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 .tvtabs button{font:600 16px Figtree,sans-serif;height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #4fe0b4;background:transparent;color:#d9fff2;cursor:pointer}
 .tvtabs button[aria-pressed=true]{background:#4fe0b4;color:#071414}
 .tvlist{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto;display:grid;gap:6px}
-.tvlist a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:12px;text-decoration:none;background:rgb(255 255 255/.06)}
+.tvlist a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:12px;text-decoration:none;background:rgb(255 255 255/.06)}
+.tvlist .th{width:44px;height:66px;border-radius:6px;background:rgb(255 255 255/.08);overflow:hidden}.tvlist .th img{width:100%;height:100%;object-fit:cover;display:block}
 .tvlist .ch{font:800 15px Figtree,sans-serif;color:#4fe0b4}.tvlist b{font-size:17px}.tvlist small{font-size:14px;opacity:.75;white-space:nowrap}
 .tvknobs{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:10px}
 .tvknobs i{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9c2a5,#6e5a44);box-shadow:0 2px 4px rgb(0 0 0/.5)}
 .tvknobs b{width:40px;height:4px;border-radius:2px;background:rgb(0 0 0/.35)}
 .tvlegs{display:flex;justify-content:space-between;padding:0 12%}.tvlegs i{width:14px;height:26px;background:#3a1d0e;border-radius:0 0 6px 6px}
 .don{margin:0 0 10px;font-size:13px;text-align:right}.don a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:16px;background:#00b33c;color:#fff;font-weight:700;text-decoration:none}
-@media(max-width:600px){.add form{grid-template-columns:1fr}.stub b{font-size:14px}.pc{flex-basis:124px}.tvcab{grid-template-columns:1fr;padding:12px}.tvknobs{display:none}.tvlist a{grid-template-columns:40px minmax(0,1fr)}.tvlist small{grid-column:2}}
+@media(max-width:600px){.add form{grid-template-columns:1fr}.stub b{font-size:14px}.pc{flex-basis:124px}.tvcab{grid-template-columns:1fr;padding:12px}.tvknobs{display:none}.tvlist a{grid-template-columns:44px minmax(0,1fr)}.tvlist small{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.stub{transition:none}}
 </style>
 </head>
@@ -112,7 +114,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 4</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 7</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -128,7 +130,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </section>
 <section aria-labelledby="tm"><div class="rowh"><h2 id="tm">Top 20 movies <small>2025–2026</small></h2><span class="nav"><button class="ic pv" data-r="rm" data-d="-1" aria-label="Previous movies">‹</button><button class="ic pv" data-r="rm" data-d="1" aria-label="Next movies">›</button></span></div><div class="reel" id="rm" tabindex="0"></div></section>
 <section aria-labelledby="tt"><div class="rowh"><h2 id="tt">Top 20 TV shows <small>2025–2026</small></h2><span class="nav"><button class="ic pv" data-r="rt" data-d="-1" aria-label="Previous shows">‹</button><button class="ic pv" data-r="rt" data-d="1" aria-label="Next shows">›</button></span></div><div class="reel" id="rt" tabindex="0"></div></section>
-<p class="msg" style="margin:4px 0 0">Picks from critics' best-of lists. Tap a poster to see where it's streaming. Posters are original designs.</p>
+<p class="msg" style="margin:4px 0 0">Picks from critics' best-of lists. Tap a poster to see where it's streaming. Poster images from TMDB; this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 <section class="tvset" aria-labelledby="trh">
 <div class="tvcab"><div class="tvscr">
 <div class="tvtop"><h2 id="trh">Trailer TV</h2><span>In theaters Sept–Nov 2026</span></div>
@@ -136,7 +138,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <ol class="tvlist" id="trl"></ol>
 </div><div class="tvknobs" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></div></div>
 <div class="tvlegs" aria-hidden="true"><i></i><i></i></div>
-<p class="msg">Tap a channel to open that movie's official trailer on YouTube.</p>
+<p class="msg">Tap a movie to open its official trailer on YouTube.</p>
 </section>
 <div id="out"></div>
 <section class="add" aria-labelledby="addh">
@@ -320,6 +322,12 @@ const GN={"Project Hail Mary":"scifi","The Odyssey":"sea","Toy Story 5":"anim","
 const card=([t,y],i)=>{const[a,b]=PAL[(i*3+t.length)%PAL.length],k=encodeURIComponent(t+" "+y);return `<a class="pc" href="https://www.google.com/search?q=${k}%20where%20to%20watch" target="_blank" rel="noopener"><span class="pp" style="background:linear-gradient(${150+i*17}deg,${a},${b})"><svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART[GN[t]]||ST}</svg><i>${esc(t)}</i><em>${y}</em></span><b>${esc(t)}</b></a>`};
 document.getElementById("rm").innerHTML=MV.map(card).join("");
 document.getElementById("rt").innerHTML=TV.map(card).join("");
+{const jobs=[...MV.map(([t,y],i)=>["rm",i,t,y,"movie"]),...TV.map(([t,y],i)=>["rt",i,t,y,"tv"])];let at=0;
+const one=async()=>{while(at<jobs.length){const [row,i,t,y,type]=jobs[at++];
+try{const r=await fetch("/.netlify/functions/tmdb?poster=1&type="+type+"&y="+y+"&q="+encodeURIComponent(t));if(!r.ok)continue;const d=await r.json();
+if(d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){const pp=document.getElementById(row).children[i].querySelector(".pp");
+const im=new Image();im.className="real";im.alt="";im.loading="lazy";im.onload=()=>pp.appendChild(im);im.src=d.poster}}catch(e){}}};
+for(let k=0;k<4;k++)one();}
 document.querySelectorAll(".pv").forEach(b=>b.addEventListener("click",()=>{const r=document.getElementById(b.dataset.r);r.scrollBy({left:+b.dataset.d*r.clientWidth*.85,behavior:"smooth"})}));
 document.querySelectorAll(".reel").forEach(r=>r.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();r.scrollBy({left:(e.key==="ArrowRight"?1:-1)*r.clientWidth*.85,behavior:"smooth"})}}));
 const TR=[["The Hunger Games: Sunrise on the Reaping","2026-11-20"],["Hexed","2026-11-25"],["Focker-in-Law","2026-11-25"],["Hershey","2026-11-25"],["The Further Mis-Adventures of Cliff Booth","2026-11-25"],["Ebenezer","2026-11-13"],["How to Rob a Bank","2026-11-13"],["Paper Tiger","2026-11-13"],["Ghost Soldier","2026-11-11"],["Madden","2026-11-11"],["The Cat in the Hat","2026-11-06"],["Godzilla Minus Zero","2026-11-06"],["I Play Rocky","2026-11-06"],["Wicker","2026-10-28"],["Clayface","2026-10-23"],["Wildwood","2026-10-23"],["Street Fighter","2026-10-16"],["Whalefall","2026-10-16"],["Other Mommy","2026-10-09"],["The Social Reckoning","2026-10-09"],["Verity","2026-10-02"],["Digger","2026-10-02"],["Primetime","2026-09-25"],["Forgotten Island","2026-09-25"],["Victorian Psycho","2026-09-25"],["Resident Evil","2026-09-18"],["Shaun the Sheep: The Beast of Mossy Bottom","2026-09-18"],["Practical Magic 2","2026-09-11"],["By Any Means","2026-09-04"]].sort((a,b)=>a[1]<b[1]?1:-1);
@@ -327,8 +335,13 @@ const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec
 const TT=[["all","All"],["11","November"],["10","October"],["09","September"]];let tm="all";
 const trt=document.getElementById("trt"),trl=document.getElementById("trl");
 const trDraw=()=>{trt.innerHTML=TT.map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===tm}">${l}</button>`).join("");
-trl.innerHTML=TR.filter(r=>tm==="all"||r[1].slice(5,7)===tm).map(([t,d],i)=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" official trailer")}" target="_blank" rel="noopener"><span class="ch">CH ${String(i+2).padStart(2,"0")}</span><b>${esc(t)}</b><small>${MN[+d.slice(5,7)-1]} ${+d.slice(8)}</small></a></li>`).join("")};
-trt.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;tm=b.dataset.m;trDraw()});
+trl.innerHTML=TR.filter(r=>tm==="all"||r[1].slice(5,7)===tm).map(([t,d],i)=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" official trailer")}" target="_blank" rel="noopener"><span class="th" data-t="${esc(t)}"></span><b>${esc(t)}</b><small>${MN[+d.slice(5,7)-1]} ${+d.slice(8)}</small></a></li>`).join("")};
+const PC={},PQ=[];let pbusy=0;
+const putThumbs=()=>{trl.querySelectorAll(".th").forEach(el=>{const t=el.dataset.t;if(PC[t]&&!el.firstChild){const im=new Image();im.alt="";im.loading="lazy";im.src=PC[t];el.appendChild(im)}})};
+const pull=async()=>{pbusy++;while(PQ.length){const t=PQ.shift();const y=(TR.find(r=>r[0]===t)||["","2026"])[1].slice(0,4);
+try{const r=await fetch("/.netlify/functions/tmdb?poster=1&type=movie&y="+y+"&q="+encodeURIComponent(t));if(r.ok){const d=await r.json();if(d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){PC[t]=d.poster;putThumbs()}}}catch(e){}}pbusy--};
+TR.forEach(([t])=>PQ.push(t));for(let k=0;k<3;k++)pull();
+trt.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;tm=b.dataset.m;trDraw();putThumbs()});
 trDraw();
 const CASHTAG="digitalPrimes";
 if(CASHTAG){const d=document.getElementById("don");d.innerHTML=`<a href="https://cash.app/$${CASHTAG}" target="_blank" rel="noopener">♥ Donate for updates</a>`;d.hidden=false}
