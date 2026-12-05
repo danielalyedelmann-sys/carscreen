@@ -90,10 +90,13 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 .tvknobs i{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9c2a5,#6e5a44);box-shadow:0 2px 4px rgb(0 0 0/.5)}
 .tvknobs b{width:40px;height:4px;border-radius:2px;background:rgb(0 0 0/.35)}
 .tvlegs{display:flex;justify-content:space-between;padding:0 12%}.tvlegs i{width:14px;height:26px;background:#3a1d0e;border-radius:0 0 6px 6px}
-.fmt{margin-top:40px}.fmrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.fmrow input{flex:1 1 220px}
-.fmt select{flex:1;width:100%;font:inherit;font-size:18px;height:56px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
-.fmplay{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#ccc}
-.fmplay iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.fmt .tvtabs{margin:12px 0 0}.fml{margin-top:12px;max-height:300px}.fml a{grid-template-columns:minmax(0,1fr) auto!important}.fml a[aria-current]{background:rgb(79 224 180/.25)}.fmrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.fmt select,.fmt input[type=text]{flex:1 1 220px;width:100%;font:inherit;font-size:17px;height:48px;padding:0 14px;border-radius:12px;border:1.5px solid #4fe0b4;background:rgb(255 255 255/.06);color:#d9fff2}
+.fmt select option{background:#071414;color:#d9fff2}.fmt input::placeholder{color:#9cc9bb}
+.fmbtn{font:700 16px Figtree,sans-serif;height:48px;padding:0 18px;border-radius:24px;border:1.5px solid #4fe0b4;background:#4fe0b4;color:#071414;cursor:pointer}
+#fmall{background:transparent;color:#d9fff2}
+.fmplay{position:relative;aspect-ratio:16/9;margin-top:12px;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#9cc9bb;box-shadow:inset 0 0 0 1px rgb(79 224 180/.3)}
+.fmplay iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .don{margin:0 0 10px;font-size:13px;text-align:right}.don a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:16px;background:#00b33c;color:#fff;font-weight:700;text-decoration:none}
 @media(max-width:600px){.add form{grid-template-columns:1fr}.stub b{font-size:14px}.pc{flex-basis:124px}.tvcab{grid-template-columns:1fr;padding:12px}.tvknobs{display:none}.tvlist a{grid-template-columns:44px minmax(0,1fr)}.tvlist small{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.stub{transition:none}}
@@ -122,7 +125,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 12</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 17</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -148,11 +151,15 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <div class="tvlegs" aria-hidden="true"><i></i><i></i></div>
 <p class="msg">Tap a movie to watch its trailer. Tap Showtimes or Tickets to see times at theaters near you. The list updates by itself.</p>
 </section>
-<section class="add fmt" aria-labelledby="fmh">
-<h2 id="fmh" style="margin-top:0">Free Movie Theater <small>public-domain classics from the Internet Archive</small></h2>
-<div class="fmrow"><label class="sr" for="fmsel">Pick a movie</label><select id="fmsel" aria-label="Pick a movie"><option>Loading free movies…</option></select></div>
-<form id="fmsf" class="fmrow"><input type="text" id="fmq" placeholder="Search more free movies" aria-label="Search free movies" maxlength="60"><button class="btn" type="submit">Search</button><button class="chip" type="button" id="fmall" hidden>Show popular</button></form>
+<section class="tvset fmt" aria-labelledby="fmh">
+<div class="tvcab"><div class="tvscr">
+<div class="tvtop"><h2 id="fmh">Free Movie Theater</h2><span>Free movies and anime</span></div>
+<div class="tvtabs" id="fmk"><button data-k="movies" aria-pressed="true">Movies</button><button data-k="anime" aria-pressed="false">Anime</button></div>
+<ol class="tvlist fml" id="fml"><li style="padding:12px;opacity:.8">Loading free movies…</li></ol>
+<form id="fmsf" class="fmrow"><input type="text" id="fmq" placeholder="Search free movies" aria-label="Search free movies" maxlength="60"><button class="fmbtn" type="submit">Search</button><button class="fmbtn" type="button" id="fmall" hidden>Show popular</button></form>
 <div class="fmplay" id="fmplay"><p>Pick a movie above to start watching.</p></div>
+</div><div class="tvknobs" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></div></div>
+<div class="tvlegs" aria-hidden="true"><i></i><i></i></div>
 <p class="msg" id="fmmsg" role="status">Movies play from archive.org. Tap the player's full-screen button for a bigger picture.</p>
 </section>
 <div id="out"></div>
@@ -363,16 +370,29 @@ TR=ok.map(m=>[m.title,m.date,!!m.soon]);trDraw()}
 catch(e){trl.innerHTML=`<li style="padding:12px;opacity:.8">Can't load what's in theaters right now. Try again later.</li>`}})();
 const CASHTAG="digitalPrimes";
 if(CASHTAG){const d=document.getElementById("don");d.innerHTML=`<a href="https://cash.app/$${CASHTAG}" target="_blank" rel="noopener">♥ Donate for updates</a>`;d.hidden=false}
-{const sel=document.getElementById("fmsel"),play=document.getElementById("fmplay"),fq=document.getElementById("fmq"),fall=document.getElementById("fmall"),fmsg=document.getElementById("fmmsg");
-const fill=(items,label)=>{sel.innerHTML=items.length?`<option value="">${esc(label)} (${items.length})</option>`+items.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}${x.year?" ("+esc(x.year)+")":""}</option>`).join(""):`<option value="">No free movies found</option>`};
-const load=async q=>{sel.innerHTML=`<option>${q?"Searching…":"Loading free movies…"}</option>`;
-try{const r=await fetch("/.netlify/functions/archive"+(q?"?q="+encodeURIComponent(q):""));if(!r.ok)throw 0;const d=await r.json();
-fill((d.items||[]).filter(x=>/^[A-Za-z0-9._-]+$/.test(x.id)),q?"Results for “"+q+"”":"Popular free movies");fall.hidden=!q}
-catch(e){sel.innerHTML=`<option value="">Can't load free movies right now</option>`}};
-sel.addEventListener("change",()=>{const id=sel.value;if(!/^[A-Za-z0-9._-]+$/.test(id))return;
-play.innerHTML=`<iframe src="https://archive.org/embed/${id}" allow="fullscreen; autoplay" allowfullscreen title="Movie player"></iframe>`;
-fmsg.innerHTML=`Now playing from archive.org. <a href="https://archive.org/details/${id}" target="_blank" rel="noopener">Open on archive.org</a>`});
+{const list=document.getElementById("fml"),play=document.getElementById("fmplay"),fq=document.getElementById("fmq"),fall=document.getElementById("fmall"),fmsg=document.getElementById("fmmsg");
+const RX={ia:/^[A-Za-z0-9._-]+$/,yt:/^[A-Za-z0-9_-]{11}$/,dm:/^[A-Za-z0-9]{5,12}$/};
+const EMB={ia:id=>"https://archive.org/embed/"+id,yt:id=>"https://www.youtube-nocookie.com/embed/"+id,dm:id=>"https://www.dailymotion.com/embed/video/"+id};
+let ITEMS=[];
+const iaDirect=async q=>{const u=new URL("https://archive.org/advancedsearch.php");const cq=(q||"").replace(/[^\p{L}\p{N} '\-]/gu," ").trim();
+u.searchParams.set("q","collection:(feature_films) AND mediatype:(movies) AND year:[1930 TO 2100]"+(cq?" AND title:("+cq+")":""));["identifier","title","year"].forEach(f=>u.searchParams.append("fl[]",f));
+u.searchParams.append("sort[]","downloads desc");u.searchParams.set("rows",q?"60":"150");u.searchParams.set("output","json");
+const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.response&&d.response.docs)||[]).map(x=>({id:String(x.identifier||""),title:String(Array.isArray(x.title)?x.title[0]:x.title||"").slice(0,120),year:String(x.year||"").slice(0,4)})).filter(x=>x.title&&(+x.year||0)>=1930)};
+let kind="movies";const fmk=document.getElementById("fmk");
+const get=async(fn,q)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?kind="+kind+(q?"&q="+encodeURIComponent(q):""));const d=await r.json();return d.items||[]}catch(e){return []}};
+const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found. YouTube needs its key set up for most anime.":"No free movies found."}</li>`};
+let gen=0;
+const load=async q=>{const g=++gen;list.innerHTML=`<li style="padding:12px;opacity:.8">${q?"Searching…":"Loading free movies…"}</li>`;
+const [ia,yt,dm]=await Promise.all([kind==="anime"?Promise.resolve([]):get("archive",q).then(x=>x.length?x:iaDirect(q).catch(()=>[])),get("youtube",q),get("dailymotion",q)]);
+if(g!==gen)return;
+const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)).map(x=>({...x,s}));const A=[tag(ia,"ia"),tag(yt,"yt"),tag(dm,"dm")];
+const seen=new Set(),mix=[];for(let i=0;i<Math.max(...A.map(a=>a.length));i++)for(const a of A){const x=a[i];if(!x)continue;const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(seen.has(k))continue;seen.add(k);mix.push(x)}
+ITEMS=mix;render();fall.hidden=!q;fmsg.textContent=q?`${mix.length} results for “${q}”.`:"Tap a movie to play it. Tap the player's full-screen button for a bigger picture."};
+list.addEventListener("click",e=>{const a=e.target.closest("[data-i]");if(!a)return;e.preventDefault();const x=ITEMS[+a.dataset.i];if(!x||!RX[x.s].test(x.id))return;
+play.innerHTML=`<iframe src="${EMB[x.s](x.id)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Movie player"></iframe>`;
+list.querySelectorAll("a").forEach(b=>b.removeAttribute("aria-current"));a.setAttribute("aria-current","true");play.scrollIntoView({behavior:"smooth",block:"center"})});
 document.getElementById("fmsf").addEventListener("submit",e=>{e.preventDefault();const q=fq.value.trim();if(q)load(q)});
+fmk.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||b.dataset.k===kind)return;kind=b.dataset.k;fmk.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fq.value="";fq.placeholder=kind==="anime"?"Search free anime":"Search free movies";load("")});
 fall.addEventListener("click",()=>{fq.value="";load("")});
 load("");}
 let fsOn=!!ls.get("sr-fs",false);const fsb=document.getElementById("fsb");
