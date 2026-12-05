@@ -80,6 +80,9 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 .tvtabs button[aria-pressed=true]{background:#4fe0b4;color:#071414}
 .tvlist{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto;display:grid;gap:6px}
 .tvlist a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:12px;text-decoration:none;background:rgb(255 255 255/.06)}
+.tvlist li{display:flex;gap:6px;align-items:stretch}.tvlist li>a:first-child{flex:1;min-width:0}
+.tvlist a.st{display:flex;align-items:center;justify-content:center;flex:none;padding:0 14px;min-height:52px;border-radius:12px;border:1.5px solid #4fe0b4;color:#d9fff2;font:700 15px Figtree,sans-serif;text-decoration:none;background:transparent;white-space:nowrap}
+.tvlist a.st:active{background:rgb(79 224 180/.25)}
 .tvlist .th{width:44px;height:66px;border-radius:6px;background:rgb(255 255 255/.08);overflow:hidden}.tvlist .th img{width:100%;height:100%;object-fit:cover;display:block}
 .tvlist .ch{font:800 15px Figtree,sans-serif;color:#4fe0b4}.tvlist b{font-size:17px}.tvlist small{font-size:14px;opacity:.75;white-space:nowrap}
 .tvknobs{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:10px}
@@ -114,7 +117,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 8</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 9</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -138,7 +141,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <ol class="tvlist" id="trl"></ol>
 </div><div class="tvknobs" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></div></div>
 <div class="tvlegs" aria-hidden="true"><i></i><i></i></div>
-<p class="msg">Tap a movie to open its official trailer on YouTube.</p>
+<p class="msg">Tap a movie to watch its trailer on YouTube, or tap Showtimes to see times at theaters near you.</p>
 </section>
 <div id="out"></div>
 <section class="add" aria-labelledby="addh">
@@ -335,7 +338,7 @@ const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec
 const TT=[["all","All"],["11","November"],["10","October"],["09","September"]];let tm="all";
 const trt=document.getElementById("trt"),trl=document.getElementById("trl");
 const trDraw=()=>{trt.innerHTML=TT.map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===tm}">${l}</button>`).join("");
-trl.innerHTML=TR.filter(r=>tm==="all"||r[1].slice(5,7)===tm).map(([t,d],i)=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" official trailer")}" target="_blank" rel="noopener"><span class="th" data-t="${esc(t)}"></span><b>${esc(t)}</b><small>${MN[+d.slice(5,7)-1]} ${+d.slice(8)}</small></a></li>`).join("")};
+trl.innerHTML=TR.filter(r=>tm==="all"||r[1].slice(5,7)===tm).map(([t,d],i)=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" official trailer")}" target="_blank" rel="noopener"><span class="th" data-t="${esc(t)}"></span><b>${esc(t)}</b><small>${MN[+d.slice(5,7)-1]} ${+d.slice(8)}</small></a><a class="st" href="https://www.google.com/search?q=${encodeURIComponent(t+" showtimes near me")}" target="_blank" rel="noopener" aria-label="Showtimes near you for ${esc(t)}">🎟 Showtimes</a></li>`).join("")};
 const PC={},PQ=[];let pbusy=0;
 const putThumbs=()=>{trl.querySelectorAll(".th").forEach(el=>{const t=el.dataset.t;if(PC[t]&&!el.firstChild){const im=new Image();im.alt="";im.loading="lazy";im.src=PC[t];el.appendChild(im)}})};
 const pull=async()=>{pbusy++;while(PQ.length){const t=PQ.shift();const y=(TR.find(r=>r[0]===t)||["","2026"])[1].slice(0,4);
