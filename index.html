@@ -35,6 +35,7 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(-
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:600 17px Figtree,sans-serif;height:56px;padding:0 20px;border-radius:28px;border:2px solid var(--line);
 background:var(--stub);color:var(--ink);cursor:pointer}
+.chip.fs{margin-left:auto}.chip.fs[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--bg)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 h2{font:800 22px/1.2 Figtree,sans-serif;margin:28px 0 12px;display:flex;align-items:baseline;gap:10px}
 h2 small{font-weight:400;font-size:15px;color:var(--soft)}
@@ -117,11 +118,11 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 10</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 11</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
-<div class="bar"><div class="chips" id="chips"></div></div>
+<div class="bar"><div class="chips" id="chips"></div><button class="chip fs" id="fsb" aria-pressed="false">⛶ Full screen mode: Off</button></div>
 <p class="don" id="don" hidden></p>
 <section class="add" style="margin:0 0 8px" aria-labelledby="findh">
 <h2 id="findh" style="margin-top:0">Where can I watch it? <small>free, rent, buy or subscription</small></h2>
@@ -154,6 +155,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <p class="msg" id="msg" role="status"></p>
 </section>
 <ul class="tips">
+<li><b>Full screen mode</b> opens sites through a YouTube link so the car may show them in its full-screen Theater view. If YouTube asks, tap the link to continue. Tesla can stop this trick in a software update.</li>
 <li><b>Theater</b> marks services the car is known to open full screen. Others open in the normal browser; tap the video's full-screen button.</li>
 <li>Some services use copy protection that the car's browser may not support, which can show a black screen. If that happens, that service won't work in the car.</li>
 <li>Plex and Stremio Web play your own media library and official add-ons.</li>
@@ -350,6 +352,13 @@ TR=ok.map(m=>[m.title,m.date,!!m.soon]);trDraw()}
 catch(e){trl.innerHTML=`<li style="padding:12px;opacity:.8">Can't load what's in theaters right now. Try again later.</li>`}})();
 const CASHTAG="digitalPrimes";
 if(CASHTAG){const d=document.getElementById("don");d.innerHTML=`<a href="https://cash.app/$${CASHTAG}" target="_blank" rel="noopener">♥ Donate for updates</a>`;d.hidden=false}
+let fsOn=!!ls.get("sr-fs",false);const fsb=document.getElementById("fsb");
+const fsShow=()=>{fsb.setAttribute("aria-pressed",fsOn);fsb.textContent="⛶ Full screen mode: "+(fsOn?"On":"Off")};fsShow();
+fsb.addEventListener("click",()=>{fsOn=!fsOn;ls.set("sr-fs",fsOn);fsShow()});
+document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||a.closest(".don"))return;
+if(a.dataset.orig===undefined)a.dataset.orig=a.getAttribute("href");const o=a.dataset.orig;
+if(!/^https:\/\//.test(o)||/^https:\/\/(www\.)?youtube\.com\/redirect/.test(o)){return}
+a.setAttribute("href",fsOn?"https://www.youtube.com/redirect?q="+encodeURIComponent(o):o)},true);
 draw();
 }
 </script>
