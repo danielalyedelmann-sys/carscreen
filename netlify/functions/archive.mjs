@@ -2,7 +2,7 @@
 // No key needed. ?q=title searches; no q returns the most popular films.
 export default async (req) => {
   const q = (new URL(req.url).searchParams.get("q") || "").replace(/[^\p{L}\p{N} '\-]/gu, " ").trim().slice(0, 60);
-  let query = "collection:(feature_films) AND mediatype:(movies)";
+  let query = "collection:(feature_films) AND mediatype:(movies) AND year:[1930 TO 2100]";
   if (q) query += " AND title:(" + q + ")";
   const url = new URL("https://archive.org/advancedsearch.php");
   url.searchParams.set("q", query);
@@ -11,7 +11,7 @@ export default async (req) => {
   url.searchParams.set("rows", q ? "60" : "150");
   url.searchParams.set("output", "json");
   try {
-    const r = await fetch(url, { headers: { accept: "application/json" } });
+    const r = await fetch(url, { headers: { accept: "application/json", "user-agent": "CarScreenRoom/1.0 (Netlify function; personal site)" } });
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     const items = ((d.response && d.response.docs) || [])
