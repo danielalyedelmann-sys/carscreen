@@ -24,6 +24,30 @@ export default async (req) => {
   const json = (body, status = 200) => new Response(JSON.stringify(body), {
     status, headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" }
   });
+  if (new URL(req.url).searchParams.get("list") === "now_playing") {
+    try {
+      const get = (path, page) => tmdb(path, { region: "US", language: "en-US", page: String(page) }).catch(() => ({ results: [] }));
+      const [now, soon] = await Promise.all([
+        Promise.all([1, 2, 3].map(p => get("/movie/now_playing", p))),
+        Promise.all([1, 2, 3].map(p => get("/movie/upcoming", p)))
+      ]);
+      const today = new Date().toISOString().slice(0, 10);
+      const limit = new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10);
+      const seen = new Set(), movies = [];
+      const add = (m, upcoming) => {
+        if (!m.release_date || seen.has(m.id)) return;
+        if (upcoming ? !(m.release_date > today && m.release_date <= limit) : m.release_date > today) return;
+        seen.add(m.id);
+        movies.push({ title: m.title, date: m.release_date, soon: upcoming, poster: m.poster_path ? IMG + "w185" + m.poster_path : "" });
+      };
+      for (const p of now) for (const m of p.results || []) add(m, false);
+      for (const p of soon) for (const m of p.results || []) add(m, true);
+      movies.sort((a, b) => (a.soon !== b.soon ? (a.soon ? 1 : -1) : a.soon ? (a.date < b.date ? -1 : 1) : (a.date < b.date ? 1 : -1)));
+      return new Response(JSON.stringify({ movies }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=21600" } });
+    } catch (e) {
+      return json({ movies: [] }, 502);
+    }
+  }
   if (!q) return json({ found: false });
   const sp = new URL(req.url).searchParams;
   const type = sp.get("type"), year = (sp.get("y") || "").replace(/\D/g, "").slice(0, 4), posterOnly = sp.get("poster") === "1";
