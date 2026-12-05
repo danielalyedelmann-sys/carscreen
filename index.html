@@ -117,7 +117,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 9</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 10</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -136,12 +136,12 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <p class="msg" style="margin:4px 0 0">Picks from critics' best-of lists. Tap a poster to see where it's streaming. Poster images from TMDB; this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 <section class="tvset" aria-labelledby="trh">
 <div class="tvcab"><div class="tvscr">
-<div class="tvtop"><h2 id="trh">Trailer TV</h2><span>In theaters Sept–Nov 2026</span></div>
+<div class="tvtop"><h2 id="trh">Trailer TV</h2><span>In US theaters now, plus the next 15 days</span></div>
 <div class="tvtabs" id="trt"></div>
 <ol class="tvlist" id="trl"></ol>
 </div><div class="tvknobs" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></div></div>
 <div class="tvlegs" aria-hidden="true"><i></i><i></i></div>
-<p class="msg">Tap a movie to watch its trailer on YouTube, or tap Showtimes to see times at theaters near you.</p>
+<p class="msg">Tap a movie to watch its trailer. Tap Showtimes or Tickets to see times at theaters near you. The list updates by itself.</p>
 </section>
 <div id="out"></div>
 <section class="add" aria-labelledby="addh">
@@ -333,19 +333,21 @@ const im=new Image();im.className="real";im.alt="";im.onerror=()=>im.remove();im
 for(let k=0;k<4;k++)one();}
 document.querySelectorAll(".pv").forEach(b=>b.addEventListener("click",()=>{const r=document.getElementById(b.dataset.r);r.scrollBy({left:+b.dataset.d*r.clientWidth*.85,behavior:"smooth"})}));
 document.querySelectorAll(".reel").forEach(r=>r.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();r.scrollBy({left:(e.key==="ArrowRight"?1:-1)*r.clientWidth*.85,behavior:"smooth"})}}));
-const TR=[["The Hunger Games: Sunrise on the Reaping","2026-11-20"],["Hexed","2026-11-25"],["Focker-in-Law","2026-11-25"],["Hershey","2026-11-25"],["The Further Mis-Adventures of Cliff Booth","2026-11-25"],["Ebenezer","2026-11-13"],["How to Rob a Bank","2026-11-13"],["Paper Tiger","2026-11-13"],["Ghost Soldier","2026-11-11"],["Madden","2026-11-11"],["The Cat in the Hat","2026-11-06"],["Godzilla Minus Zero","2026-11-06"],["I Play Rocky","2026-11-06"],["Wicker","2026-10-28"],["Clayface","2026-10-23"],["Wildwood","2026-10-23"],["Street Fighter","2026-10-16"],["Whalefall","2026-10-16"],["Other Mommy","2026-10-09"],["The Social Reckoning","2026-10-09"],["Verity","2026-10-02"],["Digger","2026-10-02"],["Primetime","2026-09-25"],["Forgotten Island","2026-09-25"],["Victorian Psycho","2026-09-25"],["Resident Evil","2026-09-18"],["Shaun the Sheep: The Beast of Mossy Bottom","2026-09-18"],["Practical Magic 2","2026-09-11"],["By Any Means","2026-09-04"]].sort((a,b)=>a[1]<b[1]?1:-1);
+let TR=[];let tm="all";
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const TT=[["all","All"],["11","November"],["10","October"],["09","September"]];let tm="all";
-const trt=document.getElementById("trt"),trl=document.getElementById("trl");
-const trDraw=()=>{trt.innerHTML=TT.map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===tm}">${l}</button>`).join("");
-trl.innerHTML=TR.filter(r=>tm==="all"||r[1].slice(5,7)===tm).map(([t,d],i)=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" official trailer")}" target="_blank" rel="noopener"><span class="th" data-t="${esc(t)}"></span><b>${esc(t)}</b><small>${MN[+d.slice(5,7)-1]} ${+d.slice(8)}</small></a><a class="st" href="https://www.google.com/search?q=${encodeURIComponent(t+" showtimes near me")}" target="_blank" rel="noopener" aria-label="Showtimes near you for ${esc(t)}">🎟 Showtimes</a></li>`).join("")};
-const PC={},PQ=[];let pbusy=0;
-const putThumbs=()=>{trl.querySelectorAll(".th").forEach(el=>{const t=el.dataset.t;if(PC[t]&&!el.firstChild){const im=new Image();im.alt="";im.loading="lazy";im.src=PC[t];el.appendChild(im)}})};
-const pull=async()=>{pbusy++;while(PQ.length){const t=PQ.shift();const y=(TR.find(r=>r[0]===t)||["","2026"])[1].slice(0,4);
-try{const r=await fetch("/.netlify/functions/tmdb?poster=1&type=movie&y="+y+"&q="+encodeURIComponent(t));if(r.ok){const d=await r.json();if(d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){PC[t]=d.poster;putThumbs()}}}catch(e){}}pbusy--};
-TR.forEach(([t])=>PQ.push(t));for(let k=0;k<3;k++)pull();
-trt.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;tm=b.dataset.m;trDraw();putThumbs()});
+const trt=document.getElementById("trt"),trl=document.getElementById("trl"),PC={};
+const TABS=[["all","All"],["now","In theaters"],["soon","Coming soon"]];
+const trDraw=()=>{trt.innerHTML=TABS.map(([k,l])=>`<button data-m="${k}" aria-pressed="${k===tm}">${l}</button>`).join("");
+const rows=TR.filter(r=>tm==="all"||(tm==="soon")===r[2]);
+const dt=d=>MN[+d.slice(5,7)-1]+" "+(+d.slice(8));
+trl.innerHTML=rows.length?rows.map(([t,d,soon])=>`<li><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" official trailer")}" target="_blank" rel="noopener"><span class="th">${PC[t]?`<img src="${esc(PC[t])}" alt="">`:""}</span><b>${esc(t)}</b><small>${soon?"Opens "+dt(d):"Out "+dt(d)}</small></a><a class="st" href="https://www.google.com/search?q=${encodeURIComponent(t+" showtimes near me")}" target="_blank" rel="noopener" aria-label="${soon?"Tickets":"Showtimes"} near you for ${esc(t)}">🎟 ${soon?"Tickets":"Showtimes"}</a></li>`).join(""):`<li style="padding:12px;opacity:.8">${TR.length?"Nothing here right now.":"Loading what's playing in theaters…"}</li>`};
+trt.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;tm=b.dataset.m;trDraw()});
 trDraw();
+(async()=>{try{const r=await fetch("/.netlify/functions/tmdb?list=now_playing&q=x");if(!r.ok)throw 0;const d=await r.json();
+const ok=(d.movies||[]).filter(m=>m&&typeof m.title==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||""));if(!ok.length)throw 0;
+ok.forEach(m=>{if(m.poster&&String(m.poster).startsWith("https://image.tmdb.org/"))PC[m.title]=m.poster});
+TR=ok.map(m=>[m.title,m.date,!!m.soon]);trDraw()}
+catch(e){trl.innerHTML=`<li style="padding:12px;opacity:.8">Can't load what's in theaters right now. Try again later.</li>`}})();
 const CASHTAG="digitalPrimes";
 if(CASHTAG){const d=document.getElementById("don");d.innerHTML=`<a href="https://cash.app/$${CASHTAG}" target="_blank" rel="noopener">♥ Donate for updates</a>`;d.hidden=false}
 draw();
