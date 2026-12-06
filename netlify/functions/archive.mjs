@@ -17,7 +17,8 @@ export default async (req) => {
     const d = await r.json();
     const items = ((d.response && d.response.docs) || [])
       .filter(x => x.identifier && /^[A-Za-z0-9._-]+$/.test(x.identifier) && x.title)
-      .map(x => ({ id: x.identifier, title: String(Array.isArray(x.title) ? x.title[0] : x.title).slice(0, 120), year: String(x.year || "").slice(0, 4) }));
+      .map(x => ({ id: x.identifier, title: String(Array.isArray(x.title) ? x.title[0] : x.title).slice(0, 120), year: String(x.year || "").slice(0, 4) }))
+      .filter(x => { const y = +x.year; return y >= (dec || 1980) && y <= (dec ? dec + 9 : 2100); });
     return new Response(JSON.stringify({ items }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=" + (q ? 3600 : 86400) } });
   } catch (e) {
     return new Response(JSON.stringify({ items: [] }), { status: 502, headers: { "content-type": "application/json" } });

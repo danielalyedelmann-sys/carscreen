@@ -22,7 +22,7 @@ export default async (req) => {
   const q = (sp.get("q") || "").replace(/[^\p{L}\p{N} '\-:&!?.,]/gu, " ").trim().slice(0, 60);
   const decade = [1980, 1990, 2000, 2010, 2020].includes(+sp.get("dec")) ? +sp.get("dec") : 0;
   const YEARS = decade ? Array.from({ length: 10 }, (_, i) => decade + i).filter(y => y <= new Date().getFullYear()) : [];
-  const inDec = t => { const m = String(t).match(/\b(19[89]\d|20[0-3]\d)\b/g); return !!m && m.some(y => +y >= decade && +y < decade + 10); };
+  const inDec = t => { const m = String(t).match(/\b(19\d\d|20[0-3]\d)\b/g); return !!m && +m[0] >= decade && +m[0] < decade + 10; };
   const more = Math.max(0, Math.min(10, parseInt(sp.get("more") || "0", 10) || 0));
 
   const search = async (text, extra = {}) => {
