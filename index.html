@@ -129,7 +129,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 1.4</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 1.7</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -385,13 +385,14 @@ u.searchParams.set("q","collection:(feature_films) AND mediatype:(movies) AND ye
 u.searchParams.append("sort[]","downloads desc");u.searchParams.set("rows",q?"60":"150");u.searchParams.set("output","json");
 const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.response&&d.response.docs)||[]).map(x=>({id:String(x.identifier||""),title:String(Array.isArray(x.title)?x.title[0]:x.title||"").slice(0,120),year:String(x.year||"").slice(0,4)})).filter(x=>x.title&&(+x.year||0)>=1930)};
 let kind="movies";const fmk=document.getElementById("fmk");
-const get=async(fn,q)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?kind="+kind+(q?"&q="+encodeURIComponent(q):""));const d=await r.json();return d.items||[]}catch(e){return []}};
+const get=async(fn,q)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=17&kind="+kind+(q?"&q="+encodeURIComponent(q):""));const d=await r.json();return d.items||[]}catch(e){return []}};
 const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found.":kind==="kdrama"?"No English-dubbed K-dramas found. Try searching a title.":"No free movies found."}</li>`};
 let gen=0;
 const load=async q=>{const g=++gen;list.innerHTML=`<li style="padding:12px;opacity:.8">${q?"Searching…":"Loading free movies…"}</li>`;
-const [ia,yt,dm]=await Promise.all([kind!=="movies"?Promise.resolve([]):get("archive",q).then(x=>x.length?x:iaDirect(q).catch(()=>[])),get("youtube",q),get("dailymotion",q)]);
+const [ia,yt,dm]=await Promise.all([kind!=="movies"?Promise.resolve([]):get("archive",q).then(x=>x.length?x:iaDirect(q).catch(()=>[])),get("youtube",q),kind==="movies"?Promise.resolve([]):get("dailymotion",q)]);
 if(g!==gen)return;
-const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
+const FOREIGN=/[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi|marathi|gujarati|odia|bhojpuri|sinhala|nepali|indonesian|filipino|tagalog|vietnamese|nollywood|yoruba|hausa|swahili|bahraini|egyptian|lebanese|pakistani|bangla|south indian|full hd movie 20\d\d|new released|latest movie|hindi movie)\b/i;
+const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)&&(kind!=="movies"||!FOREIGN.test(x.title))).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
 const seen=new Set(),mix=[];for(let i=0;i<Math.max(...A.map(a=>a.length));i++)for(const a of A){const x=a[i];if(!x)continue;const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(seen.has(k))continue;seen.add(k);mix.push(x)}
 for(const x of tag(ia,"ia")){const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(!seen.has(k)){seen.add(k);mix.push(x)}}
 ITEMS=mix;render();fall.hidden=!q;fmsg.textContent=q?`${mix.length} results for “${q}”.`:"Tap a movie to play it. Tap the player's full-screen button for a bigger picture."};
