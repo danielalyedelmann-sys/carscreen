@@ -2,7 +2,7 @@
 // No key needed. ?q=title searches; no q returns the most popular films.
 export default async (req) => {
   const q = (new URL(req.url).searchParams.get("q") || "").replace(/[^\p{L}\p{N} '\-]/gu, " ").trim().slice(0, 60);
-  let query = "collection:(feature_films) AND mediatype:(movies) AND year:[1930 TO 2100]";
+  let query = "collection:(feature_films) AND mediatype:(movies) AND year:[1930 TO 2100] AND language:(english OR eng OR English)";
   if (q) query += " AND title:(" + q + ")";
   const url = new URL("https://archive.org/advancedsearch.php");
   url.searchParams.set("q", query);
