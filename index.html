@@ -130,7 +130,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 1.9</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 2.1</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -389,14 +389,15 @@ const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.respon
 let kind="movies";const fmk=document.getElementById("fmk");
 let page=0,canMore=false;const fmore=document.getElementById("fmmore");
 const decOf=()=>/^d\d{4}$/.test(kind)?+kind.slice(1):0;const isMov=()=>kind==="movies"||decOf()>0;
-const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=20&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
+const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=22&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
 const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found.":kind==="kdrama"?"No English-dubbed K-dramas found. Try searching a title.":decOf()?"No movies from the "+decOf()+"s found yet. Try Load more or a search.":"No free movies found."}</li>`};
 let gen=0;
 const load=async q=>{const g=++gen;list.innerHTML=`<li style="padding:12px;opacity:.8">${q?"Searching…":"Loading free movies…"}</li>`;
 const [ia,yt,dm]=await Promise.all([!isMov()?Promise.resolve([]):get("archive",q).then(x=>x.length?x:iaDirect(q).catch(()=>[])),get("youtube",q),isMov()?Promise.resolve([]):get("dailymotion",q)]);
 if(g!==gen)return;
 const FOREIGN=/[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi|marathi|gujarati|odia|bhojpuri|sinhala|nepali|indonesian|filipino|tagalog|vietnamese|nollywood|yoruba|hausa|swahili|bahraini|egyptian|lebanese|pakistani|bangla|south indian|full hd movie 20\d\d|new released|latest movie|hindi movie)\b/i;
-const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)&&(!isMov()||(!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)&&(!x.year||+x.year>=1980)))).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
+const NOTMOVIE=/\b(explain(ed|s|ing)?|reviews?|reviewed|recap(ped|s)?|reactions?|react(s|ing|ed)?|breakdown|summari[sz]ed|summary|ending explained|in \d+ minutes|first time watching|watching for the first time|first watch|facts?|fun facts|things you (didn'?t|never) know|behind the scenes|trivia|analysis|commentary|podcast)\b/i;
+const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)&&!NOTMOVIE.test(x.title)&&(!isMov()||(!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)&&(!x.year||+x.year>=1980)))).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
 const seen=new Set(),mix=[];for(let i=0;i<Math.max(...A.map(a=>a.length));i++)for(const a of A){const x=a[i];if(!x)continue;const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(seen.has(k))continue;seen.add(k);mix.push(x)}
 for(const x of tag(ia,"ia")){const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(!seen.has(k)){seen.add(k);mix.push(x)}}
 ITEMS=mix;page=0;render();fall.hidden=!q;fmore.hidden=!(isMov()&&!q&&canMore);fmsg.textContent=q?`${mix.length} results for “${q}”.`:"Tap a movie to play it. Tap the player's full-screen button for a bigger picture."};
@@ -404,7 +405,7 @@ list.addEventListener("click",e=>{const a=e.target.closest("[data-i]");if(!a)ret
 play.innerHTML=`<iframe src="${EMB[x.s](x.id)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Movie player"></iframe>`;
 list.querySelectorAll("a").forEach(b=>b.removeAttribute("aria-current"));a.setAttribute("aria-current","true");play.scrollIntoView({behavior:"smooth",block:"center"})});
 fmore.addEventListener("click",async()=>{fmore.disabled=true;fmore.textContent="Loading more…";const pg=page+1;const g0=gen;
-const more=(await get("youtube","",pg)).filter(x=>RX.yt.test(x.id)&&!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)).map(x=>({...x,s:"yt"}));
+const more=(await get("youtube","",pg)).filter(x=>RX.yt.test(x.id)&&!NOTMOVIE.test(x.title)&&!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)).map(x=>({...x,s:"yt"}));
 if(g0!==gen){fmore.disabled=false;fmore.textContent="Load more movies";return}
 const have=new Set(ITEMS.map(x=>x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40)));const fresh=more.filter(x=>{const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(have.has(k))return false;have.add(k);return true});
 const firstIa=ITEMS.findIndex(x=>x.s==="ia");if(firstIa<0)ITEMS.push(...fresh);else ITEMS.splice(firstIa,0,...fresh);
