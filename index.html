@@ -97,6 +97,10 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 #fmall{background:transparent;color:#d9fff2}
 .fmplay{position:relative;aspect-ratio:16/9;margin-top:12px;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#9cc9bb;box-shadow:inset 0 0 0 1px rgb(79 224 180/.3)}
 .fmplay iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mvmenu{position:fixed;z-index:50;min-width:220px;background:var(--stub);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 10px 30px rgb(0 0 0/.4)}
+.mvmenu p{margin:4px 10px 8px;font-size:14px;color:var(--soft)}.mvmenu button{display:block;width:100%;text-align:left;font:600 17px Figtree,sans-serif;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.mvmenu button:hover,.mvmenu button:focus-visible{background:var(--stub2)}.mvmenu button[aria-current]{color:var(--mint)}
+.stub a{-webkit-touch-callout:none;user-select:none}
 .don{margin:0 0 10px;font-size:13px;text-align:right}.don a{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:16px;background:#00b33c;color:#fff;font-weight:700;text-decoration:none}
 @media(max-width:600px){.add form{grid-template-columns:1fr}.stub b{font-size:14px}.pc{flex-basis:124px}.tvcab{grid-template-columns:1fr;padding:12px}.tvknobs{display:none}.tvlist a{grid-template-columns:44px minmax(0,1fr)}.tvlist small{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.stub{transition:none}}
@@ -125,7 +129,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 17</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 1.2</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -163,6 +167,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <p class="msg" id="fmmsg" role="status">Movies play from archive.org. Tap the player's full-screen button for a bigger picture.</p>
 </section>
 <div id="out"></div>
+<div class="mvmenu" id="mvm" hidden role="menu" aria-label="Move to category"></div>
 <section class="add" aria-labelledby="addh">
 <h2 id="addh" style="margin-top:0">Add another site <small>saved on this browser only</small></h2>
 <form id="addf">
@@ -173,6 +178,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <p class="msg" id="msg" role="status"></p>
 </section>
 <ul class="tips">
+<li><b>Press and hold</b> any app to move it to a different category. Your layout is saved on this browser.</li>
 <li><b>Full screen mode</b> opens sites through a YouTube link so the car may show them in its full-screen Theater view. If YouTube asks, tap the link to continue. Tesla can stop this trick in a software update.</li>
 <li><b>Theater</b> marks services the car is known to open full screen. Others open in the normal browser; tap the video's full-screen button.</li>
 <li>Some services use copy protection that the car's browser may not support, which can show a black screen. If that happens, that service won't work in the car.</li>
@@ -184,10 +190,10 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 const S=[
 {n:"Tesla.com",u:"https://www.tesla.com",g:"car",d:"Tesla's website and support"},
 {n:"Tesla Tutorials",u:"https://www.youtube.com/@tesla_tutorials",g:"car",d:"How-to videos on YouTube"},
-{n:"Luna",u:"https://luna.amazon.com/",g:"car",d:"Amazon's cloud gaming"},
+{n:"Luna",u:"https://luna.amazon.com/",g:"games",d:"Amazon's cloud gaming"},
 {n:"Free Campsites",u:"https://freecampsites.net/",g:"car",d:"Map of free and cheap campsites"},
-{n:"Games",u:"https://www.crazygames.com/t/controller",g:"car",d:"Free browser games for controllers"},
-{n:"Retro Games",u:"https://play.webrcade.com/",g:"car",d:"Classic-style homebrew games"},
+{n:"Games",u:"https://www.crazygames.com/t/controller",g:"games",d:"Free browser games for controllers"},
+{n:"Retro Games",u:"https://play.webrcade.com/",g:"games",d:"Classic-style homebrew games"},
 {n:"Open Camp Sites",u:"https://opencampingmap.org/en/#4/33.29/-101.64",g:"car",d:"Open map of campgrounds"},
 {n:"PlugShare",u:"https://www.plugshare.com",g:"car",d:"EV charging station map"},
 {n:"CodeTango",u:"https://codetango.web.app",g:"car",d:"CodeTango"},
@@ -254,22 +260,22 @@ const S=[
 {n:"Plex",u:"https://app.plex.tv",g:"own",d:"Your own library plus free channels"},
 {n:"Stremio Web",u:"https://web.stremio.com",g:"own",d:"Media center with official add-ons"}
 ];
-const G={car:"My car",fav:"Favorites",sub:"Subscriptions",live:"Live TV and sports",free:"Free with ads",kids:"Kids",news:"News",buy:"Rent and buy",own:"Your media",mine:"Added by you"};
+const G={car:"My car",fav:"Favorites",sub:"Subscriptions",live:"Live TV and sports",free:"Free with ads",kids:"Kids",games:"Games",news:"News",buy:"Rent and buy",own:"Your media",mine:"Added by you"};
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let fav=ls.get("sr-fav",[]),mine=ls.get("sr-mine",[]),filt="all";
+let fav=ls.get("sr-fav",[]),mine=ls.get("sr-mine",[]),filt="all",MOVES=ls.get("sr-moves",{});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const out=document.getElementById("out"),chips=document.getElementById("chips");
-const F=[["all","All"],["fav","Favorites"],["free","Free"],["sub","Subscriptions"],["live","Live TV"],["news","News"],["kids","Kids"],["buy","Rent & buy"]];
+const F=[["all","All"],["fav","Favorites"],["free","Free"],["sub","Subscriptions"],["live","Live TV"],["news","News"],["kids","Kids"],["games","Games"],["buy","Rent & buy"]];
 chips.innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${l}</button>`).join("");
 const C={"Netflix":"#e50914","Prime Video":"#1a98ff","Hulu":"#1ce783","Peacock":"#f5b400","Disney+":"#113ccf","HBO Max":"#002be7","Paramount+":"#0064ff","Apple TV":"#8e8e93","Crunchyroll":"#f47521","Angel":"#e8a33d","YouTube TV":"#ff0000","Philo":"#7b3fe4","NFL+":"#013369","YouTube":"#ff0000","Pluto TV":"#fff200","Tubi":"#7408ff","The Roku Channel":"#6f1ab1","FilmRise":"#e4002b","Fawesome":"#00b2ff","Internet Archive films":"#666666","Kanopy":"#2a2a8f","Hoopla":"#1f7ae0","Kidoodle.TV":"#00a3e0","Tesla.com":"#3e4147","Tesla Tutorials":"#5b6270","Luna":"#7b3fe4","Free Campsites":"#2f7d32","Open Camp Sites":"#0f766e","Games":"#e0362b","Retro Games":"#d97706","PlugShare":"#e0641b","CodeTango":"#5a4bd1","Crackle":"#f26b1d","MyFree DIRECTV":"#1b6fd6","PBS":"#2638c4","NBC":"#6e2fb8","ABC":"#222222","CBS":"#0b4ea2","FOX":"#1d1d1d","NASA+":"#0b3d91","Local Now":"#00a6a6","Haystack News":"#d93a2b","NewsON":"#0e6fd8","CBS News 24/7":"#0b4ea2","NBC News NOW":"#6e2fb8","ABC News Live":"#222222","LiveNOW from FOX":"#c8102e","Scripps News":"#1c4f9c","C-SPAN":"#00315f","Xumo Play":"#6a2bd9","Samsung TV Plus":"#1428a0","LG Channels":"#a50034","Airy TV":"#1fb6ff","Bounce TV":"#e4003a","The CW":"#2d8f3a","Shout! TV":"#f04e23","Cineverse":"#3a3aa8","RetroCrush":"#ff8a00","ViX":"#ff5a1f","ITVX":"#1e1e5a","Sling TV":"#1aa3e8","YuppTV":"#e8562a","Hi-YAH!":"#c4001a","Nickelodeon":"#ff6a00","PBS KIDS":"#2e9e3e","Cartoon Network":"#2b2b2b","YouTube Kids":"#ff0000","Fandango at Home":"#ff7300","Movies Anywhere":"#2a6df4","Plex":"#e5a00d","Stremio Web":"#7b5bf5"};
 const I={"Hulu":"tv","Peacock":"tv","YouTube TV":"tv","Philo":"tv","Pluto TV":"tv","NFL+":"ball","Crunchyroll":"spark","Angel":"spark","YouTube":"cam","Tubi":"pop","The Roku Channel":"pop","Fawesome":"pop","Internet Archive films":"box","Kanopy":"book","Hoopla":"book","Kidoodle.TV":"kid","Tesla.com":"car","Tesla Tutorials":"cam","Luna":"pad","Free Campsites":"tent","Open Camp Sites":"tent","Games":"pad","Retro Games":"pad","PlugShare":"plug","CodeTango":"plus","Crackle":"pop","MyFree DIRECTV":"tv","PBS":"tv","NBC":"tv","ABC":"tv","CBS":"tv","FOX":"tv","NASA+":"rocket","Local Now":"news","Haystack News":"news","NewsON":"news","CBS News 24/7":"news","NBC News NOW":"news","ABC News Live":"news","LiveNOW from FOX":"news","Scripps News":"news","C-SPAN":"news","Xumo Play":"tv","Samsung TV Plus":"tv","LG Channels":"tv","Airy TV":"tv","Bounce TV":"tv","The CW":"tv","Shout! TV":"pop","Cineverse":"pop","RetroCrush":"spark","ViX":"pop","ITVX":"tv","Sling TV":"tv","YuppTV":"tv","Hi-YAH!":"spark","Nickelodeon":"kid","PBS KIDS":"kid","Cartoon Network":"kid","YouTube Kids":"kid","Fandango at Home":"ticket","Movies Anywhere":"ticket","Plex":"home","Stremio Web":"home"};
 const gl=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>150?"#1b1b1b":"#fff"};
-const stub=s=>{const on=fav.includes(s.u),c=C[s.n]||"#7a1426";return `<div class="stub" title="${esc(s.d)}" style="--c:${c};--g:${gl(c)}"><a href="${esc(s.u)}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-${I[s.n]||(s.g==="mine"?"plus":"reel")}"/></svg><span class="tx"><b>${esc(s.n)}</b><span>${esc(s.d)}</span><span class="tags">${s.th?'<em class="tag t">Theater</em>':""}</span></span></a><div class="side"><button class="ic" data-fav="${esc(s.u)}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favorites: ${esc(s.n)}">${on?"★":"☆"}</button>${s.g==="mine"?`<button class="ic" data-del="${esc(s.u)}" aria-label="Remove ${esc(s.n)}">✕</button>`:""}</div></div>`};
+const stub=s=>{const on=fav.includes(s.u),c=C[s.n]||"#7a1426";return `<div class="stub" title="${esc(s.d)}" style="--c:${c};--g:${gl(c)}"><a href="${esc(s.u)}" data-u="${esc(s.u)}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-${I[s.n]||(s.g==="mine"?"plus":"reel")}"/></svg><span class="tx"><b>${esc(s.n)}</b><span>${esc(s.d)}</span><span class="tags">${s.th?'<em class="tag t">Theater</em>':""}</span></span></a><div class="side"><button class="ic" data-fav="${esc(s.u)}" aria-pressed="${on}" aria-label="${on?"Remove from":"Add to"} favorites: ${esc(s.n)}">${on?"★":"☆"}</button>${(s.g==="mine"||s.mine)?`<button class="ic" data-del="${esc(s.u)}" aria-label="Remove ${esc(s.n)}">✕</button>`:""}</div></div>`};
 function draw(){
-const all=S.concat(mine.map(m=>({...m,g:"mine",d:m.d||new URL(m.u).hostname})));
+const all=S.concat(mine.map(m=>({...m,g:"mine",d:m.d||new URL(m.u).hostname}))).map(s=>MOVES[s.u]&&G[MOVES[s.u]]?{...s,g:MOVES[s.u],mine:s.g==="mine"}:s);
 let groups;
 if(filt==="fav")groups=[["fav",all.filter(s=>fav.includes(s.u))]];
-else if(filt==="all")groups=[["car",all.filter(s=>s.g==="car")],["fav",all.filter(s=>fav.includes(s.u))],...["sub","live","news","free","kids","buy","own","mine"].map(g=>[g,all.filter(s=>s.g===g)])];
+else if(filt==="all")groups=[["car",all.filter(s=>s.g==="car")],["fav",all.filter(s=>fav.includes(s.u))],...["sub","live","news","free","kids","games","buy","own","mine"].map(g=>[g,all.filter(s=>s.g===g)])];
 else groups=[[filt,all.filter(s=>s.g===filt)]];
 const html=groups.map(([g,l])=>l.length?`<h2>${G[g]} <small>${l.length}</small></h2><div class="grid">${l.map(stub).join("")}</div>`:"").join("");
 out.innerHTML=html||`<p class="empty">${filt==="fav"?"Tap the star on any service to pin it here.":"Nothing here yet."}</p>`;
@@ -395,6 +401,23 @@ document.getElementById("fmsf").addEventListener("submit",e=>{e.preventDefault()
 fmk.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||b.dataset.k===kind)return;kind=b.dataset.k;fmk.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fq.value="";fq.placeholder=kind==="anime"?"Search free anime":"Search free movies";load("")});
 fall.addEventListener("click",()=>{fq.value="";load("")});
 load("");}
+{const mvm=document.getElementById("mvm");let tmr=null,held=false,sx=0,sy=0;
+const CATS=["car","sub","live","news","free","kids","games","buy","own"];
+const close=()=>{mvm.hidden=true};
+const openMenu=(a,x,y)=>{const u=a.getAttribute("data-u");if(!u)return;const it=[...S,...mine.map(m=>({...m,g:"mine"}))].find(s=>s.u===u);if(!it)return;
+const cur=MOVES[u]||it.g;mvm.innerHTML=`<p>Move ${esc(it.n)} to:</p>`+CATS.map(c=>`<button role="menuitem" data-c="${c}"${c===cur?' aria-current="true"':""}>${esc(G[c])}${c===cur?" ✓":""}</button>`).join("");
+mvm.dataset.u=u;mvm.hidden=false;const r=mvm.getBoundingClientRect();
+mvm.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+"px";mvm.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+"px";mvm.querySelector("button")?.focus()};
+out.addEventListener("pointerdown",e=>{const a=e.target.closest(".stub a");if(!a)return;held=false;sx=e.clientX;sy=e.clientY;clearTimeout(tmr);
+tmr=setTimeout(()=>{held=true;openMenu(a,sx,sy)},600)});
+out.addEventListener("pointermove",e=>{if(tmr&&Math.hypot(e.clientX-sx,e.clientY-sy)>12){clearTimeout(tmr);tmr=null}});
+["pointerup","pointercancel","pointerleave"].forEach(t=>out.addEventListener(t,()=>{clearTimeout(tmr);tmr=null}));
+out.addEventListener("click",e=>{if(held&&e.target.closest(".stub a")){e.preventDefault();e.stopPropagation();held=false}},true);
+out.addEventListener("contextmenu",e=>{const a=e.target.closest(".stub a");if(!a)return;e.preventDefault();clearTimeout(tmr);held=false;openMenu(a,e.clientX,e.clientY)});
+mvm.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const u=mvm.dataset.u;MOVES[u]=b.dataset.c;ls.set("sr-moves",MOVES);close();draw()});
+document.addEventListener("pointerdown",e=>{if(!mvm.hidden&&!mvm.contains(e.target))close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+addEventListener("scroll",close,{passive:true});}
 let fsOn=!!ls.get("sr-fs",false);const fsb=document.getElementById("fsb");
 const fsShow=()=>{fsb.setAttribute("aria-pressed",fsOn);fsb.textContent="⛶ Full screen mode: "+(fsOn?"On":"Off")};fsShow();
 fsb.addEventListener("click",()=>{fsOn=!fsOn;ls.set("sr-fs",fsOn);fsShow()});
