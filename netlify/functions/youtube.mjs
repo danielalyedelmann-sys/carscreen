@@ -6,10 +6,12 @@ export default async (req) => {
   const out = (body, status = 200, age = 0) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": age ? "public, max-age=" + age : "no-store" } });
   if (!key) return out({ items: [], error: "no_key" }, 500);
   const q = (new URL(req.url).searchParams.get("q") || "").replace(/[^\p{L}\p{N} '\-:&!?.,]/gu, " ").trim().slice(0, 60);
-  const anime = new URL(req.url).searchParams.get("kind") === "anime";
+  const kind = new URL(req.url).searchParams.get("kind"), anime = kind === "anime", kd = kind === "kdrama";
   const url = new URL("https://www.googleapis.com/youtube/v3/search");
-  const p = { part: "snippet", type: "video", videoDuration: "long", videoEmbeddable: "true", safeSearch: "moderate", regionCode: "US", relevanceLanguage: "en", maxResults: "40", q: anime ? (q ? q + " anime" : "anime") + " full episode" : (q || "free full movie") + " full movie", key };
-  if (!q) p.order = "viewCount";
+  const p = { part: "snippet", type: "video", videoDuration: "long", videoEmbeddable: "true", safeSearch: "moderate", regionCode: "US", relevanceLanguage: "en", maxResults: "40", q: kd ? (q ? q + " " : "") + "korean drama english dubbed" : anime ? (q ? q + " anime" : "anime") + " full episode" : q ? q + " full movie" : "full movie (FilmRise|Popcornflix|\"Paramount Movies\"|\"Shout Factory\"|\"Movie Central\"|\"Grjngo\")", key };
+  if (kd) p.maxResults = "50";
+  if (!q && !anime && !kd) { p.maxResults = "50"; p.publishedAfter = "2021-01-01T00:00:00Z"; }
+  if (!q && anime) p.order = "viewCount";
   for (const [k, v] of Object.entries(p)) url.searchParams.set(k, v);
   try {
     const r = await fetch(url);
@@ -17,7 +19,12 @@ export default async (req) => {
     const d = await r.json();
     const items = (d.items || []).filter(x => x.id && /^[A-Za-z0-9_-]{11}$/.test(x.id.videoId || ""))
       .map(x => ({ id: x.id.videoId, title: dec(x.snippet.title).slice(0, 120), channel: dec(x.snippet.channelTitle).slice(0, 60) }));
-    return out({ items }, 200, q ? 21600 : 43200);
+    const OFFICIAL = /filmrise|popcornflix|paramount movies|shout|movie central|grjngo|lionsgate|sony pictures|mgm|fear: free|bounce|tubi|pluto|crackle|kino lorber|cinedigm|cineverse|screambox|dark sky/i;
+    const FOREIGN = /[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi)\b/i;
+    const DUB = /\b(english\s*dub(bed)?|eng\s*dub(bed)?|dubbed\s*in\s*english|english\s*version|in\s*english\s*dub)\b|\bdub(bed)?\b[^|]*\benglish\b|\benglish\b[^|]*\bdub(bed)?\b/i;
+    let list = kd ? items.filter(x => DUB.test(x.title)) : anime ? items : items.filter(x => !FOREIGN.test(x.title));
+    if (!q && !anime && !kd) { const off = items.filter(x => OFFICIAL.test(x.channel)); if (off.length >= 8) list = off; }
+    return out({ items: list }, 200, q ? 21600 : 43200);
   } catch (e) {
     return out({ items: [], error: "lookup_failed" }, 502);
   }
