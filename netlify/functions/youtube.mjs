@@ -20,10 +20,29 @@ export default async (req) => {
     const items = (d.items || []).filter(x => x.id && /^[A-Za-z0-9_-]{11}$/.test(x.id.videoId || ""))
       .map(x => ({ id: x.id.videoId, title: dec(x.snippet.title).slice(0, 120), channel: dec(x.snippet.channelTitle).slice(0, 60) }));
     const OFFICIAL = /filmrise|popcornflix|paramount movies|shout|movie central|grjngo|lionsgate|sony pictures|mgm|fear: free|bounce|tubi|pluto|crackle|kino lorber|cinedigm|cineverse|screambox|dark sky/i;
-    const FOREIGN = /[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi)\b/i;
+    const FOREIGN = /[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi|marathi|gujarati|odia|bhojpuri|sinhala|nepali|indonesian|filipino|tagalog|vietnamese|nollywood|yoruba|hausa|swahili|bahraini|egyptian|lebanese|pakistani|bangla|south indian|full hd movie 20\d\d|new released|latest movie|hindi movie)\b/i;
+    if (items.length) {
+      const v = new URL("https://www.googleapis.com/youtube/v3/videos");
+      v.searchParams.set("part", "snippet,contentDetails,status"); v.searchParams.set("id", items.map(x => x.id).join(",")); v.searchParams.set("key", key);
+      try {
+        const vr = await fetch(v);
+        if (vr.ok) {
+          const vd = await vr.json(), lang = {};
+          const blocked = new Set();
+          for (const x of vd.items || []) {
+            lang[x.id] = String((x.snippet && (x.snippet.defaultAudioLanguage || x.snippet.defaultLanguage)) || "").toLowerCase();
+            const cd = x.contentDetails || {}, st = x.status || {};
+            const rr = cd.regionRestriction || {};
+            if ((cd.contentRating && cd.contentRating.ytRating === "ytAgeRestricted") || st.embeddable === false || st.privacyStatus !== "public" ||
+                (Array.isArray(rr.blocked) && rr.blocked.includes("US")) || (Array.isArray(rr.allowed) && !rr.allowed.includes("US"))) blocked.add(x.id);
+          }
+          for (let i = items.length - 1; i >= 0; i--) { const l = lang[items[i].id]; if (blocked.has(items[i].id) || (!anime && l && !l.startsWith("en"))) items.splice(i, 1); }
+        }
+      } catch (e) {}
+    }
     const DUB = /\b(english\s*dub(bed)?|eng\s*dub(bed)?|dubbed\s*in\s*english|english\s*version|in\s*english\s*dub)\b|\bdub(bed)?\b[^|]*\benglish\b|\benglish\b[^|]*\bdub(bed)?\b/i;
     let list = kd ? items.filter(x => DUB.test(x.title)) : anime ? items : items.filter(x => !FOREIGN.test(x.title));
-    if (!q && !anime && !kd) { const off = items.filter(x => OFFICIAL.test(x.channel)); if (off.length >= 8) list = off; }
+    if (!q && !anime && !kd) list = list.filter(x => OFFICIAL.test(x.channel));
     return out({ items: list }, 200, q ? 21600 : 43200);
   } catch (e) {
     return out({ items: [], error: "lookup_failed" }, 502);
