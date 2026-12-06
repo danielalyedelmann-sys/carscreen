@@ -132,7 +132,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 2.9</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 3.0</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -365,11 +365,12 @@ const YPIN=[["The Marksman",2021,"movie"],["Gemini Man",2019,"movie"],["The Magn
 const ycard=(t,y,i,k,poster)=>{const[a,b]=PAL[(i*3+t.length)%PAL.length];return `<a class="pc" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t+" "+(y||"")+(k==="tv"?" full episodes":" movie"))}" target="_blank" rel="noopener"><span class="pp" style="background:linear-gradient(${150+i*17}deg,${a},${b})">${poster&&String(poster).startsWith("https://image.tmdb.org/")?`<img class="real" src="${esc(poster)}" alt="">`:""}<i>${esc(t)}</i><em>${esc(y||"")}</em></span><b>${esc(t)}</b><span class="pv-on">YouTube · Free with ads</span></a>`};
 const ystart=()=>{const g=++ygen;ypage=0;ymore=true;ybusy=false;yseen=new Set();ry.scrollLeft=0;
 const pins=YPIN.filter(p=>p[2]===ymode);pins.forEach(([t,y])=>yseen.add(t+y));
-ry.innerHTML=pins.map(([t,y,k],i)=>ycard(t,y,i,k,"")).join("");
-let at=0;const go=async()=>{while(at<pins.length){const i=at++;const [t,y,k]=pins[i];try{const r=await fetch("/.netlify/functions/tmdb?poster=1&type="+k+"&y="+y+"&q="+encodeURIComponent(t));if(!r.ok||g!==ygen)continue;const d=await r.json();
-if(g===ygen&&d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){const pp=ry.children[i]&&ry.children[i].querySelector(".pp");if(pp){const im=new Image();im.className="real";im.alt="";im.onerror=()=>im.remove();im.src=d.poster;pp.appendChild(im)}}}catch(e){}}};
+ry.innerHTML=pins.map(([t,y,k],i)=>ycard(t,y,i,k,"").replace('<a class="pc"',`<a class="pc" data-pin="${i}"`)).join("");
+let at=0;const go=async()=>{while(at<pins.length){const i=at++;const [t,y,k]=pins[i];try{const r=await fetch("/.netlify/functions/tmdb?poster=1&ytcheck=1&v=30&type="+k+"&y="+y+"&q="+encodeURIComponent(t));if(!r.ok||g!==ygen)continue;const d=await r.json();
+const card=ry.querySelector(`[data-pin="${i}"]`);if(g===ygen&&card&&d.found&&d.ytfree===false){card.remove();continue}
+if(g===ygen&&d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){const pp=card&&card.querySelector(".pp");if(pp){const im=new Image();im.className="real";im.alt="";im.onerror=()=>im.remove();im.src=d.poster;pp.appendChild(im)}}}catch(e){}}};
 for(let k=0;k<4;k++)go();yload()};
-const yload=async()=>{if(ybusy||!ymore)return;ybusy=true;const g=ygen;try{const r=await fetch("/.netlify/functions/tmdb?list=youtube_free&q=x&v=29&kind="+ymode+"&page="+(ypage+1));if(!r.ok)throw 0;const d=await r.json();if(g!==ygen)return;
+const yload=async()=>{if(ybusy||!ymore)return;ybusy=true;const g=ygen;try{const r=await fetch("/.netlify/functions/tmdb?list=youtube_free&q=x&v=30&kind="+ymode+"&page="+(ypage+1));if(!r.ok)throw 0;const d=await r.json();if(g!==ygen)return;
 const ms=(d.movies||[]).filter(m=>m&&typeof m.title==="string"&&!yseen.has(m.title+m.year)&&yseen.add(m.title+m.year));ypage++;ymore=!!d.more;
 const start=ry.querySelectorAll(".pc").length;ry.insertAdjacentHTML("beforeend",ms.map((m,i)=>ycard(m.title,m.year,start+i,ymode,m.poster)).join(""));
 if(!ry.children.length)ry.innerHTML=`<p class="msg">Nothing free on YouTube right now.</p>`}catch(e){}finally{if(g===ygen)ybusy=false}};
@@ -417,7 +418,7 @@ const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.respon
 let kind="movies";const fmk=document.getElementById("fmk");
 let page=0,canMore=false;const fmore=document.getElementById("fmmore");
 const decOf=()=>/^d\d{4}$/.test(kind)?+kind.slice(1):0;const isMov=()=>kind==="movies"||decOf()>0;
-const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=30&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
+const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=31&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
 const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found.":kind==="kdrama"?"No English-dubbed K-dramas found. Try searching a title.":decOf()?"No movies from the "+decOf()+"s found yet. Try Load more or a search.":"No free movies found."}</li>`};
 let gen=0;
 const load=async q=>{const g=++gen;list.innerHTML=`<li style="padding:12px;opacity:.8">${q?"Searching…":"Loading free movies…"}</li>`;

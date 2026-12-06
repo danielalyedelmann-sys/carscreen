@@ -30,6 +30,14 @@ async function bestProvider(type, id) {
   return null;
 }
 
+async function ytFree(type, id) {
+  try {
+    const wp = await tmdb(`/${type}/${id}/watch/providers`);
+    const us = (wp.results && wp.results.US) || {};
+    return [...(us.free || []), ...(us.ads || [])].some(p => /^youtube/i.test(String(p.provider_name)));
+  } catch (e) { return null; }
+}
+
 export default async (req) => {
   const q = (new URL(req.url).searchParams.get("q") || "").trim().slice(0, 80);
   const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -51,7 +59,9 @@ export default async (req) => {
         include_adult: "false", language: "en-US", page: String(p)
       }).catch(() => ({ results: [], total_pages: 0 }))));
       const seenIds = new Set();
-      const movies = pages.flatMap(p => p.results || []).filter(m => !seenIds.has(m.id) && seenIds.add(m.id)).map(m => ({
+      const raw = pages.flatMap(p => p.results || []).filter(m => !seenIds.has(m.id) && seenIds.add(m.id));
+      const ok = await Promise.all(raw.map(m => ytFree(t, m.id)));
+      const movies = raw.filter((m, i) => ok[i] !== false).map(m => ({
         title: m.title || m.name, year: (m.release_date || m.first_air_date || "").slice(0, 4), poster: m.poster_path ? IMG + "w342" + m.poster_path : ""
       })).filter(m => m.title);
       const more = (pages[1].total_pages || 0) > page * 2;
@@ -123,7 +133,7 @@ export default async (req) => {
       hit = (s.results || []).find(x => x.media_type === "movie" || x.media_type === "tv") || null;
     }
     if (!hit) return json({ found: false });
-    if (posterOnly) return json({ found: true, poster: hit.poster_path ? IMG + "w342" + hit.poster_path : "", provider: sp.get("watch") === "1" ? await bestProvider(hit.media_type, hit.id) : null });
+    if (posterOnly) return json({ found: true, poster: hit.poster_path ? IMG + "w342" + hit.poster_path : "", provider: sp.get("watch") === "1" ? await bestProvider(hit.media_type, hit.id) : null, ytfree: sp.get("ytcheck") === "1" ? await ytFree(hit.media_type, hit.id) : undefined });
     const wp = await tmdb(`/${hit.media_type}/${hit.id}/watch/providers`);
     const us = (wp.results && wp.results.US) || {};
     const seen = new Set(), providers = [];
