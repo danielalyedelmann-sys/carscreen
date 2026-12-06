@@ -36,6 +36,21 @@ export default async (req) => {
       .map(x => ({ id: x.id.videoId, title: dec(x.snippet.title).slice(0, 120), channel: dec(x.snippet.channelTitle).slice(0, 60) }));
   };
 
+  const find = (sp.get("find") || "").replace(/[^\p{L}\p{N} '\-:&!?.,]/gu, " ").trim().slice(0, 80);
+  if (find) {
+    try {
+      const fy = (sp.get("y") || "").replace(/\D/g, "").slice(0, 4);
+      const norm = t => String(t).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+      const want = norm(find);
+      const res = await search(find + (fy ? " " + fy : "") + " full movie", { maxResults: "15" });
+      const okChan = c => /youtube movies|movies (&|and) tv|^youtube$/i.test(c) || OFFICIAL.test(c);
+      const pick = res.find(x => okChan(x.channel) && norm(x.title).includes(want) && !/trailer|teaser|clip|scene/i.test(x.title) && !NOTMOVIE.test(x.title));
+      return out(pick ? { id: pick.id } : {}, 200, 86400);
+    } catch (e) {
+      return out({}, 200, 3600);
+    }
+  }
+
   try {
     let items = [], hasMore = false;
     if (kd) items = await search((q ? q + " " : "") + "korean drama english dubbed");

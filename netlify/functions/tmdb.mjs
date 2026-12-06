@@ -24,7 +24,8 @@ async function bestProvider(type, id) {
   try {
     const wp = await tmdb(`/${type}/${id}/watch/providers`);
     const us = (wp.results && wp.results.US) || {};
-    for (const k of PRIORITY) { const p = (us[k] || [])[0]; if (p) return { name: p.provider_name, type: TYPES[k], logo: p.logo_path || "" }; }
+    const link = typeof us.link === "string" && us.link.startsWith("https://www.themoviedb.org/") ? us.link : "https://www.themoviedb.org/" + type + "/" + id + "/watch?locale=US";
+    for (const k of PRIORITY) { const p = (us[k] || [])[0]; if (p) return { name: p.provider_name, type: TYPES[k], logo: p.logo_path || "", link }; }
   } catch (e) {}
   return null;
 }
