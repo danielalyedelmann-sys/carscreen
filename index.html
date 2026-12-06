@@ -71,6 +71,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 .pp i{position:relative;z-index:1;font:400 19px/1.1 Limelight,Georgia,serif;font-style:normal;text-wrap:balance}
 .pp em{position:relative;z-index:1;font-size:12px;font-style:normal;opacity:.85;margin-top:4px}
 .pc b{font-size:15px;line-height:1.25;text-align:center}
+.pc .pv-on{font-size:12px;color:var(--soft);text-align:center;line-height:1.2}
 .pp img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 .tvset{margin-top:40px}
 .tvcab{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:16px;background:linear-gradient(160deg,#6b3b22,#3a1d0e);border-radius:28px;padding:18px;box-shadow:0 10px 24px rgb(0 0 0/.35),inset 0 2px 0 rgb(255 255 255/.15)}
@@ -130,7 +131,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 2.3</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 2.4</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -146,7 +147,8 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </section>
 <section aria-labelledby="tm"><div class="rowh"><h2 id="tm">Top 20 movies <small>2025–2026</small></h2><span class="nav"><button class="ic pv" data-r="rm" data-d="-1" aria-label="Previous movies">‹</button><button class="ic pv" data-r="rm" data-d="1" aria-label="Next movies">›</button></span></div><div class="reel" id="rm" tabindex="0"></div></section>
 <section aria-labelledby="tt"><div class="rowh"><h2 id="tt">Top 20 TV shows <small>2025–2026</small></h2><span class="nav"><button class="ic pv" data-r="rt" data-d="-1" aria-label="Previous shows">‹</button><button class="ic pv" data-r="rt" data-d="1" aria-label="Next shows">›</button></span></div><div class="reel" id="rt" tabindex="0"></div></section>
-<p class="msg" style="margin:4px 0 0">Picks from critics' best-of lists. Tap a poster to see where it's streaming. Poster images from TMDB; this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<section aria-labelledby="tf"><div class="rowh"><h2 id="tf">Top rated free movies <small>free right now</small></h2><span class="nav"><button class="ic pv" data-r="rf" data-d="-1" aria-label="Previous free movies">‹</button><button class="ic pv" data-r="rf" data-d="1" aria-label="Next free movies">›</button></span></div><div class="reel" id="rf" tabindex="0"><p class="msg">Loading free movies…</p></div></section>
+<p class="msg" style="margin:4px 0 0">Picks from critics' best-of lists. Tap a poster to open it where it's streaming. Poster images from TMDB; this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 <section class="tvset" aria-labelledby="trh">
 <div class="tvcab"><div class="tvscr">
 <div class="tvtop"><h2 id="trh">Trailer TV</h2><span>In US theaters now, plus the next 15 days</span></div>
@@ -350,12 +352,18 @@ thriller:`<path d="M42 0h16l26 100H16z" ${W} opacity=".16"/><circle cx="50" cy="
 period:`<g ${W} opacity=".32"><rect x="8" y="30" width="84" height="6"/><path d="M4 30L50 12l46 18z"/><rect x="14" y="38" width="7" height="54"/><rect x="32" y="38" width="7" height="54"/><rect x="61" y="38" width="7" height="54"/><rect x="79" y="38" width="7" height="54"/><rect x="8" y="92" width="84" height="6"/></g>`,
 sports:`<g opacity=".5">${Array.from({length:20},(_,k)=>`<rect x="${(k%10)*10}" y="${18+Math.floor(k/10)*8}" width="10" height="8" fill="${(k+Math.floor(k/10))%2?"#fff":"#000"}"/>`).join("")}</g><path d="M-10 110Q40 50 110 70" stroke="#fff" stroke-opacity=".45" stroke-width="10" fill="none"/><path d="M-10 110Q40 50 110 70" stroke="#fff" stroke-opacity=".8" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>`};
 const GN={"Project Hail Mary":"scifi","The Odyssey":"sea","Toy Story 5":"anim","Hoppers":"anim","The Drama":"drama","Obsession":"horror","28 Years Later: The Bone Temple":"horror","The Bride!":"horror","I Love Boosters":"comedy","The Invite":"thriller","The Mandalorian and Grogu":"scifi","One Battle After Another":"action","Sinners":"horror","Weapons":"horror","Hamnet":"period","Frankenstein":"horror","KPop Demon Hunters":"anim","F1":"sports","Superman":"action","Wake Up Dead Man: A Knives Out Mystery":"thriller","A Knight of the Seven Kingdoms":"fantasy","The Pitt":"drama","The Comeback":"comedy","Industry":"drama","Margo's Got Money Troubles":"comedy","Hacks":"comedy","The Testaments":"drama","The Traitors":"thriller","The Diplomat":"drama","Lanterns":"scifi","Silo":"scifi","Widow's Bay":"horror","Cape Fear":"thriller","Shrinking":"comedy","Paradise":"thriller","Invincible":"action","One Piece":"sea","Star City":"scifi","Spider-Noir":"thriller","Wonder Man":"action"};
-const card=([t,y],i)=>{const[a,b]=PAL[(i*3+t.length)%PAL.length],k=encodeURIComponent(t+" "+y);return `<a class="pc" href="https://www.google.com/search?q=${k}%20where%20to%20watch" target="_blank" rel="noopener"><span class="pp" style="background:linear-gradient(${150+i*17}deg,${a},${b})"><svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART[GN[t]]||ST}</svg><i>${esc(t)}</i><em>${y}</em></span><b>${esc(t)}</b></a>`};
+const plink=(name,t)=>{const q=encodeURIComponent(t);const M=[[/netflix/i,"https://www.netflix.com/search?q="+q],[/amazon|prime video/i,"https://www.amazon.com/s?k="+q+"&i=instant-video"],[/apple/i,"https://tv.apple.com/search?term="+q],[/google play/i,"https://play.google.com/store/search?q="+q+"&c=movies"],[/youtube/i,"https://www.youtube.com/results?search_query="+q],[/tubi/i,"https://tubitv.com/search/"+q]];const hit=M.find(([r])=>r.test(name||""));return hit?hit[1]:"https://www.google.com/search?q="+encodeURIComponent("watch "+t+" on "+name)};
+const card=([t,y],i)=>{const[a,b]=PAL[(i*3+t.length)%PAL.length],k=encodeURIComponent(t+" "+y);return `<a class="pc" href="https://www.google.com/search?q=${k}%20where%20to%20watch" target="_blank" rel="noopener"><span class="pp" style="background:linear-gradient(${150+i*17}deg,${a},${b})"><svg class="art" viewBox="0 0 100 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${ART[GN[t]]||ST}</svg><i>${esc(t)}</i><em>${y}</em></span><b>${esc(t)}</b><span class="pv-on"></span></a>`};
 document.getElementById("rm").innerHTML=MV.map(card).join("");
 document.getElementById("rt").innerHTML=TV.map(card).join("");
+(async()=>{const rf=document.getElementById("rf");try{const r=await fetch("/.netlify/functions/tmdb?list=free_movies&q=x&v=24");if(!r.ok)throw 0;const d=await r.json();
+const ms=(d.movies||[]).filter(m=>m&&typeof m.title==="string"&&m.provider&&typeof m.provider.name==="string");if(!ms.length)throw 0;
+rf.innerHTML=ms.map((m,i)=>{const[a,b]=PAL[(i*3+m.title.length)%PAL.length];return `<a class="pc" href="${esc(plink(m.provider.name,m.title))}" target="_blank" rel="noopener"><span class="pp" style="background:linear-gradient(${150+i*17}deg,${a},${b})">${m.poster&&String(m.poster).startsWith("https://image.tmdb.org/")?`<img class="real" src="${esc(m.poster)}" alt="">`:""}<i>${esc(m.title)}</i><em>${esc(m.year||"")}</em></span><b>${esc(m.title)}</b><span class="pv-on">${esc(m.provider.name)} · Free</span></a>`}).join("")}
+catch(e){rf.innerHTML=`<p class="msg">Can't load free movies right now.</p>`}})();
 {const jobs=[...MV.map(([t,y],i)=>["rm",i,t,y,"movie"]),...TV.map(([t,y],i)=>["rt",i,t,y,"tv"])];let at=0;
 const one=async()=>{while(at<jobs.length){const [row,i,t,y,type]=jobs[at++];
-try{const r=await fetch("/.netlify/functions/tmdb?poster=1&type="+type+"&y="+y+"&q="+encodeURIComponent(t));if(!r.ok)continue;const d=await r.json();
+try{const r=await fetch("/.netlify/functions/tmdb?poster=1&watch=1&type="+type+"&y="+y+"&q="+encodeURIComponent(t));if(!r.ok)continue;const d=await r.json();
+if(d.found&&d.provider&&typeof d.provider.name==="string"){const a=document.getElementById(row).children[i];a.href=plink(d.provider.name,t);delete a.dataset.orig;a.querySelector(".pv-on").textContent=d.provider.name+" · "+(d.provider.type||"")}
 if(d.found&&d.poster&&String(d.poster).startsWith("https://image.tmdb.org/")){const pp=document.getElementById(row).children[i].querySelector(".pp");
 const im=new Image();im.className="real";im.alt="";im.onerror=()=>im.remove();im.src=d.poster;pp.appendChild(im)}}catch(e){}}};
 for(let k=0;k<4;k++)one();}
@@ -389,7 +397,7 @@ const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.respon
 let kind="movies";const fmk=document.getElementById("fmk");
 let page=0,canMore=false;const fmore=document.getElementById("fmmore");
 const decOf=()=>/^d\d{4}$/.test(kind)?+kind.slice(1):0;const isMov=()=>kind==="movies"||decOf()>0;
-const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=24&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
+const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=25&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
 const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found.":kind==="kdrama"?"No English-dubbed K-dramas found. Try searching a title.":decOf()?"No movies from the "+decOf()+"s found yet. Try Load more or a search.":"No free movies found."}</li>`};
 let gen=0;
 const load=async q=>{const g=++gen;list.innerHTML=`<li style="padding:12px;opacity:.8">${q?"Searching…":"Loading free movies…"}</li>`;
@@ -398,7 +406,7 @@ if(g!==gen)return;
 const FOREIGN=/[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi|marathi|gujarati|odia|bhojpuri|sinhala|nepali|indonesian|filipino|tagalog|vietnamese|nollywood|yoruba|hausa|swahili|bahraini|egyptian|lebanese|pakistani|bangla|south indian|full hd movie 20\d\d|new released|latest movie|hindi movie)\b/i;
 const NOTMOVIE=/\b(explain(ed|s|ing)?|reviews?|reviewed|recap(ped|s)?|reactions?|react(s|ing|ed)?|breakdown|summari[sz]ed|summary|ending explained|in \d+ minutes|first time watching|watching for the first time|first watch|facts?|fun facts|things you (didn'?t|never) know|behind the scenes|trivia|analysis|commentary|podcast)\b/i;
 const inDecade=x=>{const d=decOf();if(!d)return true;const y=x.year?+x.year:+((String(x.title).match(/\b(19\d\d|20[0-3]\d)\b/)||[])[0]||0);return y>=d&&y<d+10};
-const CY=new Date().getFullYear();const fakeNew=x=>(String(x.title).match(/\b20[2-9]\d\b/g)||[]).some(y=>+y>=CY);
+const CY=new Date().getFullYear();const fakeNew=x=>!/lifetime|angel studios/i.test(x.channel||"")&&(String(x.title).match(/\b20[2-9]\d\b/g)||[]).some(y=>+y>=CY);
 const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)&&!NOTMOVIE.test(x.title)&&inDecade(x)&&(!isMov()||!fakeNew(x))&&(!isMov()||(!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)&&(!x.year||+x.year>=1980)))).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
 const seen=new Set(),mix=[];for(let i=0;i<Math.max(...A.map(a=>a.length));i++)for(const a of A){const x=a[i];if(!x)continue;const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(seen.has(k))continue;seen.add(k);mix.push(x)}
 for(const x of tag(ia,"ia")){const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(!seen.has(k)){seen.add(k);mix.push(x)}}

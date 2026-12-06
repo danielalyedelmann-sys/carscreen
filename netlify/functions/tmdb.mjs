@@ -19,11 +19,39 @@ async function tmdb(path, params = {}) {
   return r.json();
 }
 
+const PRIORITY = ["free", "ads", "flatrate", "rent", "buy"];
+async function bestProvider(type, id) {
+  try {
+    const wp = await tmdb(`/${type}/${id}/watch/providers`);
+    const us = (wp.results && wp.results.US) || {};
+    for (const k of PRIORITY) { const p = (us[k] || [])[0]; if (p) return { name: p.provider_name, type: TYPES[k], logo: p.logo_path || "" }; }
+  } catch (e) {}
+  return null;
+}
+
 export default async (req) => {
   const q = (new URL(req.url).searchParams.get("q") || "").trim().slice(0, 80);
   const json = (body, status = 200) => new Response(JSON.stringify(body), {
     status, headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" }
   });
+  if (new URL(req.url).searchParams.get("list") === "free_movies") {
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const pages = await Promise.all([1, 2].map(page => tmdb("/discover/movie", {
+        watch_region: "US", with_watch_monetization_types: "free|ads", sort_by: "vote_average.desc", "vote_count.gte": "400",
+        with_original_language: "en", "primary_release_date.gte": "1980-01-01", "primary_release_date.lte": today,
+        include_adult: "false", language: "en-US", page: String(page)
+      }).catch(() => ({ results: [] }))));
+      const seenIds = new Set(); const list = pages.flatMap(p => p.results || []).filter(m => !seenIds.has(m.id) && seenIds.add(m.id)).slice(0, 30);
+      const withP = await Promise.all(list.map(async m => ({ m, p: await bestProvider("movie", m.id) })));
+      const movies = withP.filter(x => x.p && (x.p.type === "Free" || x.p.type === "Free with ads")).slice(0, 20).map(({ m, p }) => ({
+        title: m.title, year: (m.release_date || "").slice(0, 4), poster: m.poster_path ? IMG + "w342" + m.poster_path : "", provider: p
+      }));
+      return new Response(JSON.stringify({ movies }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "netlify-cdn-cache-control": "public, s-maxage=43200, durable" } });
+    } catch (e) {
+      return json({ movies: [] }, 502);
+    }
+  }
   if (new URL(req.url).searchParams.get("list") === "now_playing") {
     try {
       const get = (path, page) => tmdb(path, { region: "US", language: "en-US", page: String(page) }).catch(() => ({ results: [] }));
@@ -69,7 +97,7 @@ export default async (req) => {
       hit = (s.results || []).find(x => x.media_type === "movie" || x.media_type === "tv") || null;
     }
     if (!hit) return json({ found: false });
-    if (posterOnly) return json({ found: true, poster: hit.poster_path ? IMG + "w342" + hit.poster_path : "" });
+    if (posterOnly) return json({ found: true, poster: hit.poster_path ? IMG + "w342" + hit.poster_path : "", provider: sp.get("watch") === "1" ? await bestProvider(hit.media_type, hit.id) : null });
     const wp = await tmdb(`/${hit.media_type}/${hit.id}/watch/providers`);
     const us = (wp.results && wp.results.US) || {};
     const seen = new Set(), providers = [];
