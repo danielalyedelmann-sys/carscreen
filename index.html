@@ -90,7 +90,8 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 .tvknobs i{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9c2a5,#6e5a44);box-shadow:0 2px 4px rgb(0 0 0/.5)}
 .tvknobs b{width:40px;height:4px;border-radius:2px;background:rgb(0 0 0/.35)}
 .tvlegs{display:flex;justify-content:space-between;padding:0 12%}.tvlegs i{width:14px;height:26px;background:#3a1d0e;border-radius:0 0 6px 6px}
-.fmt .tvtabs{margin:12px 0 0}.fml{margin-top:12px;max-height:300px}.fml a{grid-template-columns:minmax(0,1fr) auto!important}.fml a[aria-current]{background:rgb(79 224 180/.25)}.fmrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.fmt .tvtabs{margin:12px 0 0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.fmt .tvtabs button{flex:none}
+.fmt select.fmdec{flex:none;width:auto;height:44px;padding:0 14px;border-radius:22px;font:600 16px Figtree,sans-serif;background:transparent;color:#d9fff2;border:1.5px solid #4fe0b4}.fmt select.fmdec.on{background:#4fe0b4;color:#071414}.fml{margin-top:12px;max-height:300px}.fml a{grid-template-columns:minmax(0,1fr) auto!important}.fml a[aria-current]{background:rgb(79 224 180/.25)}.fmrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .fmt select,.fmt input[type=text]{flex:1 1 220px;width:100%;font:inherit;font-size:17px;height:48px;padding:0 14px;border-radius:12px;border:1.5px solid #4fe0b4;background:rgb(255 255 255/.06);color:#d9fff2}
 .fmt select option{background:#071414;color:#d9fff2}.fmt input::placeholder{color:#9cc9bb}
 .fmbtn{font:700 16px Figtree,sans-serif;height:48px;padding:0 18px;border-radius:24px;border:1.5px solid #4fe0b4;background:#4fe0b4;color:#071414;cursor:pointer}
@@ -129,7 +130,7 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 </defs></svg>
 <header class="marquee"><div class="in">
 <h1>Now Showing</h1>
-<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 1.7</small>
+<small style="position:absolute;right:12px;bottom:14px;font-size:12px;opacity:.7">Version 1.9</small>
 <p>Every service opens its own official site. Sign in once in the car's browser and it usually stays signed in. Video plays while parked.</p>
 </div></header>
 <main>
@@ -158,9 +159,10 @@ h2 small{font-weight:400;font-size:15px;color:var(--soft)}
 <section class="tvset fmt" aria-labelledby="fmh">
 <div class="tvcab"><div class="tvscr">
 <div class="tvtop"><h2 id="fmh">Free Movie Theater</h2><span>Free movies, anime and K-dramas</span></div>
-<div class="tvtabs" id="fmk"><button data-k="movies" aria-pressed="true">Movies</button><button data-k="anime" aria-pressed="false">Anime</button><button data-k="kdrama" aria-pressed="false">K-Drama</button></div>
+<div class="tvtabs" id="fmk"><button data-k="movies" aria-pressed="true">Movies</button><button data-k="anime" aria-pressed="false">Anime</button><button data-k="kdrama" aria-pressed="false">K-Drama</button><select id="fmdec" class="fmdec" aria-label="Movies by decade"><option value="">Decade ▾</option><option value="d1980">1980s</option><option value="d1990">1990s</option><option value="d2000">2000s</option><option value="d2010">2010s</option><option value="d2020">2020s</option></select></div>
 <ol class="tvlist fml" id="fml"><li style="padding:12px;opacity:.8">Loading free movies…</li></ol>
 <form id="fmsf" class="fmrow"><input type="text" id="fmq" placeholder="Search free movies" aria-label="Search free movies" maxlength="60"><button class="fmbtn" type="submit">Search</button><button class="fmbtn" type="button" id="fmall" hidden>Show popular</button></form>
+<button class="fmbtn" type="button" id="fmmore" hidden style="margin-top:8px;width:100%">Load more movies</button>
 <div class="fmplay" id="fmplay"><p>Pick a movie above to start watching.</p></div>
 </div><div class="tvknobs" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b></div></div>
 <div class="tvlegs" aria-hidden="true"><i></i><i></i></div>
@@ -381,26 +383,36 @@ const RX={ia:/^[A-Za-z0-9._-]+$/,yt:/^[A-Za-z0-9_-]{11}$/,dm:/^[A-Za-z0-9]{5,12}
 const EMB={ia:id=>"https://archive.org/embed/"+id,yt:id=>"https://www.youtube-nocookie.com/embed/"+id,dm:id=>"https://www.dailymotion.com/embed/video/"+id};
 let ITEMS=[];
 const iaDirect=async q=>{const u=new URL("https://archive.org/advancedsearch.php");const cq=(q||"").replace(/[^\p{L}\p{N} '\-]/gu," ").trim();
-u.searchParams.set("q","collection:(feature_films) AND mediatype:(movies) AND year:[1930 TO 2100] AND language:(english OR eng OR English)"+(cq?" AND title:("+cq+")":""));["identifier","title","year"].forEach(f=>u.searchParams.append("fl[]",f));
+u.searchParams.set("q","collection:(feature_films) AND mediatype:(movies) AND year:["+(decOf()||1980)+" TO "+(decOf()?decOf()+9:2100)+"] AND language:(english OR eng OR English)"+(cq?" AND title:("+cq+")":""));["identifier","title","year"].forEach(f=>u.searchParams.append("fl[]",f));
 u.searchParams.append("sort[]","downloads desc");u.searchParams.set("rows",q?"60":"150");u.searchParams.set("output","json");
-const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.response&&d.response.docs)||[]).map(x=>({id:String(x.identifier||""),title:String(Array.isArray(x.title)?x.title[0]:x.title||"").slice(0,120),year:String(x.year||"").slice(0,4)})).filter(x=>x.title&&(+x.year||0)>=1930)};
+const r=await fetch(u);if(!r.ok)throw 0;const d=await r.json();return ((d.response&&d.response.docs)||[]).map(x=>({id:String(x.identifier||""),title:String(Array.isArray(x.title)?x.title[0]:x.title||"").slice(0,120),year:String(x.year||"").slice(0,4)})).filter(x=>x.title&&(+x.year||0)>=(decOf()||1980)&&(!decOf()||+x.year<decOf()+10))};
 let kind="movies";const fmk=document.getElementById("fmk");
-const get=async(fn,q)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=17&kind="+kind+(q?"&q="+encodeURIComponent(q):""));const d=await r.json();return d.items||[]}catch(e){return []}};
-const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found.":kind==="kdrama"?"No English-dubbed K-dramas found. Try searching a title.":"No free movies found."}</li>`};
+let page=0,canMore=false;const fmore=document.getElementById("fmmore");
+const decOf=()=>/^d\d{4}$/.test(kind)?+kind.slice(1):0;const isMov=()=>kind==="movies"||decOf()>0;
+const get=async(fn,q,pg)=>{try{const r=await fetch("/.netlify/functions/"+fn+"?v=20&kind="+(decOf()?"movies&dec="+decOf():kind)+(q?"&q="+encodeURIComponent(q):"")+(pg?"&more="+pg:""));const d=await r.json();if(fn==="youtube"&&!q)canMore=!!d.more;return d.items||[]}catch(e){return []}};
+const render=()=>{list.innerHTML=ITEMS.length?ITEMS.map((x,i)=>`<li><a href="#" data-i="${i}"><b>${esc(x.title)}</b><small>${x.year?esc(x.year):""}</small></a></li>`).join(""):`<li style="padding:12px;opacity:.8">${kind==="anime"?"No free anime found.":kind==="kdrama"?"No English-dubbed K-dramas found. Try searching a title.":decOf()?"No movies from the "+decOf()+"s found yet. Try Load more or a search.":"No free movies found."}</li>`};
 let gen=0;
 const load=async q=>{const g=++gen;list.innerHTML=`<li style="padding:12px;opacity:.8">${q?"Searching…":"Loading free movies…"}</li>`;
-const [ia,yt,dm]=await Promise.all([kind!=="movies"?Promise.resolve([]):get("archive",q).then(x=>x.length?x:iaDirect(q).catch(()=>[])),get("youtube",q),kind==="movies"?Promise.resolve([]):get("dailymotion",q)]);
+const [ia,yt,dm]=await Promise.all([!isMov()?Promise.resolve([]):get("archive",q).then(x=>x.length?x:iaDirect(q).catch(()=>[])),get("youtube",q),isMov()?Promise.resolve([]):get("dailymotion",q)]);
 if(g!==gen)return;
 const FOREIGN=/[^\u0000-\u024F\u2000-\u206F\u20A0-\u20CF\u2100-\u214F]|\b(hindi|tamil|telugu|malayalam|kannada|bengali|punjabi|urdu|korean|chinese|mandarin|cantonese|japanese|thai|turkish|arabic|persian|russian|spanish|español|pelicula|película|completa|french|français|film complet|german|deutsch|italian|italiano|portuguese|português|filme|dubbed|dub|eng ?subs?|english subtitles?|subtitled|with subtitles|bollywood|tollywood|kdrama|c-drama|dizi|marathi|gujarati|odia|bhojpuri|sinhala|nepali|indonesian|filipino|tagalog|vietnamese|nollywood|yoruba|hausa|swahili|bahraini|egyptian|lebanese|pakistani|bangla|south indian|full hd movie 20\d\d|new released|latest movie|hindi movie)\b/i;
-const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)&&(kind!=="movies"||!FOREIGN.test(x.title))).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
+const tag=(arr,s)=>arr.filter(x=>RX[s].test(x.id)&&(!isMov()||(!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)&&(!x.year||+x.year>=1980)))).map(x=>({...x,s}));const A=[tag(yt,"yt"),tag(dm,"dm")];
 const seen=new Set(),mix=[];for(let i=0;i<Math.max(...A.map(a=>a.length));i++)for(const a of A){const x=a[i];if(!x)continue;const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(seen.has(k))continue;seen.add(k);mix.push(x)}
 for(const x of tag(ia,"ia")){const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(!seen.has(k)){seen.add(k);mix.push(x)}}
-ITEMS=mix;render();fall.hidden=!q;fmsg.textContent=q?`${mix.length} results for “${q}”.`:"Tap a movie to play it. Tap the player's full-screen button for a bigger picture."};
+ITEMS=mix;page=0;render();fall.hidden=!q;fmore.hidden=!(isMov()&&!q&&canMore);fmsg.textContent=q?`${mix.length} results for “${q}”.`:"Tap a movie to play it. Tap the player's full-screen button for a bigger picture."};
 list.addEventListener("click",e=>{const a=e.target.closest("[data-i]");if(!a)return;e.preventDefault();const x=ITEMS[+a.dataset.i];if(!x||!RX[x.s].test(x.id))return;
 play.innerHTML=`<iframe src="${EMB[x.s](x.id)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Movie player"></iframe>`;
 list.querySelectorAll("a").forEach(b=>b.removeAttribute("aria-current"));a.setAttribute("aria-current","true");play.scrollIntoView({behavior:"smooth",block:"center"})});
+fmore.addEventListener("click",async()=>{fmore.disabled=true;fmore.textContent="Loading more…";const pg=page+1;const g0=gen;
+const more=(await get("youtube","",pg)).filter(x=>RX.yt.test(x.id)&&!FOREIGN.test(x.title)&&!/\b(18\d\d|19[0-7]\d)\b/.test(x.title)).map(x=>({...x,s:"yt"}));
+if(g0!==gen){fmore.disabled=false;fmore.textContent="Load more movies";return}
+const have=new Set(ITEMS.map(x=>x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40)));const fresh=more.filter(x=>{const k=x.title.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,40);if(have.has(k))return false;have.add(k);return true});
+const firstIa=ITEMS.findIndex(x=>x.s==="ia");if(firstIa<0)ITEMS.push(...fresh);else ITEMS.splice(firstIa,0,...fresh);
+page=pg;render();fmore.disabled=false;fmore.textContent="Load more movies";fmore.hidden=!canMore;fmsg.textContent=fresh.length?`Added ${fresh.length} more movies.`:"No new movies on that page."});
 document.getElementById("fmsf").addEventListener("submit",e=>{e.preventDefault();const q=fq.value.trim();if(q)load(q)});
-fmk.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||b.dataset.k===kind)return;kind=b.dataset.k;fmk.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fq.value="";fq.placeholder=kind==="anime"?"Search free anime":kind==="kdrama"?"Search English-dubbed K-dramas":"Search free movies";load("")});
+const fdec=document.getElementById("fmdec");
+fdec.addEventListener("change",()=>{if(!fdec.value)return;kind=fdec.value;fdec.classList.add("on");fmk.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));fq.value="";fq.placeholder="Search "+fdec.options[fdec.selectedIndex].text+" movies";load("")});
+fmk.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b||b.dataset.k===kind)return;kind=b.dataset.k;fdec.value="";fdec.classList.remove("on");fmk.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fq.value="";fq.placeholder=kind==="anime"?"Search free anime":kind==="kdrama"?"Search English-dubbed K-dramas":decOf()?"Search "+String(decOf()).slice(decOf()<2000?2:0)+"s movies":"Search free movies";load("")});
 fall.addEventListener("click",()=>{fq.value="";load("")});
 load("");}
 {const mvm=document.getElementById("mvm");let tmr=null,held=false,sx=0,sy=0;
