@@ -35,6 +35,31 @@ export default async (req) => {
   const json = (body, status = 200) => new Response(JSON.stringify(body), {
     status, headers: { "content-type": "application/json", "cache-control": "public, max-age=3600" }
   });
+  if (new URL(req.url).searchParams.get("list") === "youtube_free") {
+    try {
+      const tv = new URL(req.url).searchParams.get("kind") === "tv", t = tv ? "tv" : "movie";
+      const pl = await tmdb("/watch/providers/" + t, { watch_region: "US", language: "en-US" });
+      const ids = (pl.results || []).filter(p => /^youtube( free)?$/i.test(String(p.provider_name).trim())).map(p => p.provider_id);
+      if (!ids.length) return json({ movies: [] });
+      const page = Math.max(1, Math.min(10, parseInt(new URL(req.url).searchParams.get("page") || "1", 10) || 1));
+      const today = new Date().toISOString().slice(0, 10);
+      const dkey = tv ? "first_air_date" : "primary_release_date";
+      const pages = await Promise.all([page * 2 - 1, page * 2].map(p => tmdb("/discover/" + t, {
+        watch_region: "US", with_watch_providers: ids.join("|"), with_watch_monetization_types: "free|ads",
+        sort_by: "popularity.desc", "vote_count.gte": tv ? "20" : "50", with_original_language: "en",
+        [dkey + ".gte"]: "1980-01-01", [dkey + ".lte"]: today,
+        include_adult: "false", language: "en-US", page: String(p)
+      }).catch(() => ({ results: [], total_pages: 0 }))));
+      const seenIds = new Set();
+      const movies = pages.flatMap(p => p.results || []).filter(m => !seenIds.has(m.id) && seenIds.add(m.id)).map(m => ({
+        title: m.title || m.name, year: (m.release_date || m.first_air_date || "").slice(0, 4), poster: m.poster_path ? IMG + "w342" + m.poster_path : ""
+      })).filter(m => m.title);
+      const more = (pages[1].total_pages || 0) > page * 2;
+      return new Response(JSON.stringify({ movies, more }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600", "netlify-cdn-cache-control": "public, s-maxage=43200, durable" } });
+    } catch (e) {
+      return json({ movies: [] }, 502);
+    }
+  }
   if (new URL(req.url).searchParams.get("list") === "free_movies") {
     try {
       const today = new Date().toISOString().slice(0, 10);
